@@ -761,6 +761,57 @@ body{padding:0}
 @media (prefers-reduced-motion:reduce){#fightContinueBtn.on{animation:none}}
 #skillBtn small{font-size:9.5px;letter-spacing:-.3px}
 @media (min-width:769px){#skillBtn small{font-size:11px}}
+/* ===== 電腦版結算一面完整顯示：卡片放寬、商店六格改一排（順序不變），
+   字級/間距全部跟視窗高度連動，1280×800、1440×900 都看得到「下一位」；
+   手機版完全不動 ===== */
+@media (min-width:769px){
+ #resultOv .card{max-width:min(940px,100%);padding:clamp(8px,1.5dvh,16px) 20px}
+ #resultOv #grade{font-size:clamp(34px,5.6dvh,56px)!important;line-height:1.02}
+ #resultOv .card h2{font-size:clamp(20px,3dvh,27px);margin:0 0 3px;line-height:1.2}
+ #resultOv .payLine{font-size:clamp(12.5px,1.9dvh,16px);line-height:1.42}
+ #resultOv .payLine .big{font-size:clamp(20px,3.1dvh,28px)}
+ #resultOv #debtBar{margin-top:clamp(5px,1dvh,9px);padding:7px 11px;font-size:clamp(12px,1.8dvh,14.5px);line-height:1.42}
+ #resultOv #healBar{margin-top:clamp(5px,1dvh,9px);padding:clamp(6px,1.1dvh,10px) 11px}
+ #resultOv #healTitle{font-size:clamp(13.5px,2.1dvh,17px);line-height:1.32}
+ #resultOv #healTitle small{font-size:clamp(11px,1.55dvh,13px)}
+ #resultOv #healItems{gap:8px;margin-top:6px}
+ #resultOv .healItem{font-size:clamp(11.5px,1.75dvh,14px);line-height:1.28;padding:6px 3px}
+ #resultOv .healItem .ic{font-size:clamp(18px,2.9dvh,26px);line-height:1.12}
+ #resultOv .healItem .healAmt,#resultOv .healItem .price{font-size:clamp(12.5px,1.95dvh,15.5px)}
+ #resultOv #shopBar{margin-top:clamp(5px,1dvh,9px);padding:7px 12px}
+ #resultOv #upgrades{grid-template-columns:repeat(6,1fr);gap:7px;margin-top:clamp(5px,1dvh,9px);margin-bottom:10px}
+ #resultOv .upg{font-size:clamp(11px,1.7dvh,13.5px);line-height:1.3;padding:7px 4px}
+ #resultOv .upg .ic{font-size:clamp(20px,3.2dvh,29px);line-height:1.12}
+ #resultOv .upg .price{font-size:clamp(12.5px,2dvh,16px)}
+ #resultOv #nextBtn{font-size:18px;padding:9px 42px}
+ /* 負債結算多一條負債列：同樣一排六格，再收一點，下一位照樣完整可見 */
+ #resultOv .card:has(#debtBar.on){padding:clamp(8px,1.3dvh,14px) 18px}
+ #resultOv .card:has(#debtBar.on) #grade{font-size:clamp(30px,4.6dvh,46px)!important}
+ #resultOv .card:has(#debtBar.on) h2{font-size:clamp(19px,2.7dvh,24px)}
+ #resultOv .card:has(#debtBar.on) #healTitle small{display:none}
+ #resultOv .card:has(#debtBar.on) .upg{font-size:clamp(10.5px,1.6dvh,13px);padding:6px 4px}
+ #resultOv .card:has(#debtBar.on) .upg .ic{font-size:clamp(18px,2.9dvh,26px)}
+}
+@media (min-width:769px) and (max-width:980px){
+ #resultOv .upg{font-size:clamp(10.5px,1.6dvh,12.5px)}
+ #resultOv .healItem{font-size:clamp(11px,1.65dvh,13px)}
+}
+/* 矮視窗（筆電瀏覽器工具列吃掉高度）：收起次要小字與間距，按鈕仍在一面內 */
+@media (min-width:769px) and (max-height:760px){
+ #resultOv #healTitle small,#resultOv #shopBar .shopTitle small{display:none}
+ #resultOv .card{padding:8px 16px}
+ #resultOv #healBar{padding:6px 9px}
+ #resultOv .healItem{padding:4px 3px}
+ #resultOv #shopBar{padding:5px 10px}
+ #resultOv .upg{padding:5px 3px}
+ #resultOv #upgrades{margin-bottom:8px}
+ #resultOv #nextBtn{padding:8px 40px}
+}
+/* 極矮桌面視窗保險：卡片內可捲、「下一位」黏在卡片底部，永遠按得到 */
+@media (min-width:769px) and (max-height:620px){
+ #resultOv .card{overflow-y:auto;justify-content:flex-start}
+ #resultOv #nextBtn{position:sticky;bottom:0;margin-top:8px;box-shadow:0 4px 0 #0007,0 -6px 14px #fff7e0}
+}
 </style>
 </head>
 <body>

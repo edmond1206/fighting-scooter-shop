@@ -43,6 +43,7 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 #cust{display:flex;gap:10px;padding:10px 12px 4px;align-items:flex-start;position:relative;z-index:4}
 #face{font-size:42px;line-height:1;background:#fff;border:3px solid var(--ink);border-radius:50%;width:60px;height:60px;display:grid;place-items:center;flex:none;box-shadow:3px 3px 0 #0005}
 #face.angry{animation:shakeX .4s infinite}
+#face svg{width:100%;height:100%;display:block;border-radius:50%}
 @keyframes shakeX{25%{transform:translateX(-2px) rotate(-3deg)}75%{transform:translateX(2px) rotate(3deg)}}
 #bubble{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 10px;flex:1;position:relative;box-shadow:3px 3px 0 #0005;min-height:60px}
 #bubble:before{content:"";position:absolute;left:-13px;top:26px;border:7px solid transparent;border-right-color:var(--ink)}
@@ -811,6 +812,15 @@ body{padding:0}
         <circle cx="196" cy="154" r="14" fill="#6b747c" stroke="#222" stroke-width="3"/>
         <path d="M120 176 L196 186 Q214 188 212 176 Q210 166 192 166 L128 160 Z" fill="#c7ccd1" stroke="#222" stroke-width="4"/>
         <rect x="128" y="118" width="52" height="30" rx="9" fill="#5b636b" stroke="#222" stroke-width="4"/>
+        <!-- 阿志的改裝車：粗排氣管上翹＋翹牌 -->
+        <g id="modParts" style="display:none">
+          <path d="M114 130 L98 114" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+          <g transform="rotate(-30 94 106)"><rect x="68" y="93" width="52" height="26" rx="4" fill="#fff" stroke="#111" stroke-width="4"/><text x="94" y="112" font-size="15" font-weight="900" text-anchor="middle" fill="#111">888</text></g>
+          <path d="M208 170 L120 152 Q104 149 106 137 Q108 125 126 128 L202 147 Z" fill="#d7dde3" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="113" cy="138" rx="10" ry="8" fill="#333" transform="rotate(-12 113 138)"/>
+          <path d="M150 139 L145 154 M174 145 L169 160" stroke="#ffc400" stroke-width="5" stroke-linecap="round"/>
+          <path d="M150 102 q15-13 30 0 q-15 7-30 0" fill="#ffc400"/>
+        </g>
         
       </svg>
       <div id="lift"></div>
@@ -993,7 +1003,7 @@ var TOOLS={
  spray:{n:"肥皂水",i:"🧼"},pliers:{n:"尖嘴鉗",i:"✂️"},plug:{n:"補胎條",i:"🍬"},pump:{n:"打氣機",i:"💨"},
  gauge:{n:"胎壓計",i:"🎛️"},pad:{n:"煞車皮",i:"🟫"},hand:{n:"手捏煞車",i:"✋"},battery:{n:"新電瓶",i:"🔋"},
  key:{n:"轉鑰匙",i:"🔑"},socket:{n:"套筒",i:"🔩"},spark:{n:"火星塞",i:"⚡"},belt:{n:"新皮帶",i:"⭕"},brush:{n:"刷子",i:"🪥"},meter:{n:"三用電表",i:"📟"},torque:{n:"扭力扳手",i:"🎚️"},cleaner:{n:"清潔劑",i:"🧴"},grease:{n:"黃油",i:"🧈"},reamer:{n:"擴孔錐",i:"🪛"},cloth:{n:"抹布",i:"🧽"},filtern:{n:"新濾芯",i:"🟦"},
- bulb:{n:"新燈泡",i:"💡"},coolant:{n:"冷卻液",i:"🧊"},gearoil:{n:"齒輪油",i:"⚙️"},shock:{n:"新避震器",i:"🌀"},pulley:{n:"普利珠",i:"🔘"},tirenew:{n:"新輪胎",i:"🛞"}
+ bulb:{n:"新燈泡",i:"💡"},coolant:{n:"冷卻液",i:"🧊"},gearoil:{n:"齒輪油",i:"⚙️"},shock:{n:"新避震器",i:"🌀"},pulley:{n:"普利珠",i:"🔘"},tirenew:{n:"新輪胎",i:"🛞"},exhaustpipe:{n:"改裝排氣管",i:"🔥"}
 };
 var PARTS={
  tire:{n:"後輪",x:19,y:78},engine:{n:"引擎",x:49,y:78},brake:{n:"煞車",x:83,y:78},
@@ -1013,7 +1023,8 @@ var JOBS={
  headlight:{n:"換大燈燈泡",i:"💡",price:400,sym:"晚上騎車大燈只剩一邊亮，遠燈也沒反應",diag:["大燈燈泡燒掉了","機油加太多","空濾堵塞"],specQ:"這台大燈要用哪種燈泡？",spec:["原廠規格 HS1 燈泡","家用 LED 燈泡","手電筒綁上去"],steps:[S("key","filter","開大燈確認故障"),S("meter","filter","量大燈電壓"),S("wrench","filter","拆大燈燈罩"),S("pliers","filter","拔下燒掉的燈泡"),S("bulb","filter","裝上新燈泡"),S("wrench","filter","鎖回燈罩"),S("key","filter","測試近遠燈")]},
  shock:{n:"換後避震器",i:"🌀",price:2200,sym:"過減速丘整台跳起來，後座的人一直唉唉叫",diag:["後避震器漏油衰退","火星塞積碳","齒輪油不足"],specQ:"要換哪種避震器？",spec:["原廠長度後避震器","腳踏車避震器","把彈簧拉長就好"],steps:[S("hand","tire","壓車尾測避震回彈"),S("wrench","tire","拆避震下座螺絲"),S("pliers","tire","取下舊避震器"),S("brush","tire","清避震座灰塵"),S("shock","tire","裝上新避震器"),S("torque","tire","扭力扳手鎖緊"),S("hand","tire","壓車尾確認回彈")]},
  pulley:{n:"換普利珠",i:"🔘",price:1200,sym:"起步抖、加速有一段空轉，尾速上不去",diag:["普利珠磨出平面了","電瓶電壓不足","大燈燈泡燒掉"],specQ:"普利珠要換哪種克數？",spec:["原廠克數普利珠","隨便抓一把鋼珠","彈珠也可以吧"],steps:[S("wrench","belt","拆傳動蓋"),S("socket","belt","拆普利盤"),S("pliers","belt","取出磨平的普利珠"),S("brush","belt","清普利盤粉塵"),S("pulley","belt","裝新普利珠"),S("grease","belt","滑套薄薄上油"),S("wrench","belt","鎖回傳動蓋"),S("key","belt","試催油門確認")]},
- fronttire:{n:"換前輪胎",i:"🛞",price:1400,sym:"前輪胎紋磨平，下雨天轉彎一直滑",diag:["前輪胎磨到安全線了","節流閥積碳","齒輪油劣化"],specQ:"前輪要換哪種胎？",spec:["原廠尺寸前輪胎","後輪胎裝到前面","腳踏車胎比較便宜"],steps:[S("gauge","brake","量前輪胎壓"),S("wrench","brake","拆前輪軸心"),S("pliers","brake","取下舊前輪"),S("tirenew","brake","裝上新前輪胎"),S("torque","brake","扭力扳手鎖軸心"),S("pump","brake","充氣"),S("gauge","brake","測胎壓到標準值")]}
+ fronttire:{n:"換前輪胎",i:"🛞",price:1400,sym:"前輪胎紋磨平，下雨天轉彎一直滑",diag:["前輪胎磨到安全線了","節流閥積碳","齒輪油劣化"],specQ:"前輪要換哪種胎？",spec:["原廠尺寸前輪胎","後輪胎裝到前面","腳踏車胎比較便宜"],steps:[S("gauge","brake","量前輪胎壓"),S("wrench","brake","拆前輪軸心"),S("pliers","brake","取下舊前輪"),S("tirenew","brake","裝上新前輪胎"),S("torque","brake","扭力扳手鎖軸心"),S("pump","brake","充氣"),S("gauge","brake","測胎壓到標準值")]},
+ exhaust:{n:"換改裝排氣管",i:"🔥",price:2600,sym:"排氣管鏽穿漏氣，聲音像破鑼，催油門還會放屁",diag:["排氣管鏽穿漏氣了","電瓶沒電","後輪漏氣"],specQ:"要裝哪種排氣管才合法又帥？",spec:["合格認證改裝排氣管","直通管吵死全村","水管接一接就好"],steps:[S("key","engine","發動聽排氣聲浪"),S("wrench","engine","拆排氣管固定螺絲"),S("pliers","engine","取下鏽穿的舊管"),S("brush","engine","清排氣口積碳"),S("cloth","engine","擦淨接口墊片面"),S("exhaustpipe","engine","裝上改裝排氣管"),S("torque","engine","扭力扳手鎖緊"),S("key","engine","發動試聲浪")]}
 };
 var JOB_KEYS=Object.keys(JOBS);
 
@@ -1041,8 +1052,11 @@ var CUSTOMERS=[
  {name:"佩珊",face:"👩‍⚕️",tag:"護理師剛下大夜",w:1,patience:.65,tip:1.35,haggle:1,pref:["headlight","battery"],lines:["我剛下大夜，大燈還給我燒掉……","快修好，我眼睛快閉起來了","錢我照付，拜託不要讓我等太久"],nag:"我真的快睡著了……",thanks:"感恩，我要回家躺平了"},
  {name:"阿財",face:"🧓",tag:"什麼都要原廠",w:1,patience:1.05,tip:1.1,haggle:.92,pref:["shock","fronttire"],strict:true,lines:["我要原廠的喔，副廠我不要","舊零件要留給我看，我要檢查","我這台車跟我三十年了，要好好修"],nag:"少年仔，細心一點捏",thanks:"好，舊零件我帶回去做紀念"},
  {name:"玉蘭",face:"💐",tag:"花店老闆娘",w:1,patience:.95,tip:1.15,haggle:.94,pref:["fronttire","brake"],lines:["我要送花去婚禮現場，車不能出包","前輪滑滑的，載花我騎得心驚膽跳","修好送你一束花啦"],nag:"婚禮要開始了啦",thanks:"花給你，祝你生意興隆"},
- {name:"小豪",face:"🧢",tag:"剛考到駕照",w:1,patience:.85,tip:.75,haggle:.9,pref:["oil","gear"],lines:["師傅，我剛牽車，什麼都不懂","我媽說修車要找老實的店家","那個……機油是什麼顏色的啊"],nag:"我媽在等我回家吃飯",thanks:"謝謝師傅，我學到很多"}
+ {name:"小豪",face:"🧢",tag:"剛考到駕照",w:1,patience:.85,tip:.75,haggle:.9,pref:["oil","gear"],lines:["師傅，我剛牽車，什麼都不懂","我媽說修車要找老實的店家","那個……機油是什麼顏色的啊"],nag:"我媽在等我回家吃飯",thanks:"謝謝師傅，我學到很多"},
+ {name:"阿志",face:"😎",azhi:true,tag:"阿志頭・兄弟挺你",w:2,patience:.6,tip:2.2,haggle:1,pref:["exhaust","belt","shock","pulley"],lines:["兄弟，我車給你修，排氣管要帥、聲浪要好聽，錢不是問題，面子最重要！","我阿志頭都推這麼高了，車不能輸人啦，幫我弄到最趴！","等下兄弟們在超商等我，修快一點，修好小費我挺你！"],nag:"兄弟，還要多久？我兄弟們在等捏！",thanks:"讚啦兄弟！這聲浪帥爆了，小費拿去，改天請你喝飲料！"}
 ];
+/* 阿志頭頭像：兩側極致推高、頭頂扁塌直硬、齊平短瀏海前端微翹＋黑色緊身衣＋大金鍊＋包手刺青 */
+var AZHI_FACE_SVG='<svg viewBox="0 0 100 100" role="img" aria-label="阿志：阿志頭、金鍊、黑衣"><rect width="100" height="100" fill="#ffe9b8"/><path d="M6 100 Q11 73 38 67 L62 67 Q89 73 94 100 Z" fill="#141414"/><path d="M14 82 q7 5 4 12 M86 82 q-7 5-4 12" stroke="#3a4a6b" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="42" y="55" width="16" height="17" rx="5" fill="#e8a97e"/><circle cx="28" cy="44" r="5.5" fill="#f2c29b"/><circle cx="72" cy="44" r="5.5" fill="#f2c29b"/><ellipse cx="50" cy="42" rx="21" ry="24" fill="#f2c29b"/><path d="M29 31 h5 v11 h-5 z M66 31 h5 v11 h-5 z" fill="#1a1a1a"/><path d="M27 35 L27 15 Q27 9 34 9 L66 9 Q73 9 73 15 L73 27 L80 19 L74 35 Z" fill="#111"/><path d="M36 13 v16 M45 12 v17 M54 12 v17 M63 13 v15" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><path d="M35 44 h10 M55 44 h10" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="49" r="2.6" fill="#222"/><circle cx="60" cy="49" r="2.6" fill="#222"/><path d="M50 50 v5 h3.5" stroke="#c47f52" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M41 60 Q52 66 61 58" stroke="#8a4b2a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M33 69 Q50 89 67 69" fill="none" stroke="#ffc400" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0.1 7.5"/><circle cx="50" cy="83" r="5.5" fill="#ffc400" stroke="#b8860b" stroke-width="2"/></svg>';
 /* 選錯不講明：客人只露出不耐煩，不說錯在哪、也不給正確答案，耐心/心情默默被扣 */
 var WRONG_LINES=["師傅，還要等多久啊……","嗯……（客人一直看手錶）","我趕時間捏，拜託快一點啦","（客人嘆了一口氣）","啊是好了沒啦……","我等到快睡著了捏","（客人在旁邊一直抖腳）","師傅，好了要跟我說喔……"];
 var COLORS=["#e23b3b","#2b7de2","#35b558","#f5a623","#9b59d0","#12a594","#ef6aa5","#5b636b"];
@@ -1661,10 +1675,11 @@ function nextCustomer(){
  G.patienceMax=(G.first?55:Math.max(36-G.custIdx*1.4,base*custPm*evPm*(keys.length===3?2.15:keys.length===2?1.55:1)))*(hasShop("tissue")?1.3:1)*(rainImmune?1.2:1);
  G.patience=G.patienceMax;G.sat=100;
  /* 畫面 */
- $("face").textContent=cust.face;$("face").classList.remove("angry");
+ if(cust.azhi)$("face").innerHTML=AZHI_FACE_SVG;else $("face").textContent=cust.face;$("face").classList.remove("angry");
  $("custName").innerHTML=cust.name+'<span class="tag">'+cust.tag+"</span>";
  say(G.first?"師傅救命！我趕著去面試，車發不動啦！！":(event&&event.line&&Math.random()<.6?event.line:pick(cust.lines)));
- $("bodyPath").setAttribute("fill",pick(COLORS));
+ $("bodyPath").setAttribute("fill",cust.azhi?"#151515":pick(COLORS));
+ var mp=$("modParts");if(mp)mp.style.display=cust.azhi?"":"none";
  var wrap=$("scooterWrap");wrap.classList.remove("rideIn","fixed");void wrap.offsetWidth;wrap.classList.add("rideIn");
  /* 事件視覺 */
  $("rain").classList.toggle("on",!!(event&&event.fx==="rain"));
@@ -1843,6 +1858,7 @@ function renderBars(){
 /* ----- 客人爆氣開扁：失誤太多或等到不耐煩 ----- */
 function temperOf(){
  var c=G.cust||{};
+ if(c.azhi)return{threshold:2,chance:.9}; /* 阿志脾氣衝、愛面子 */
  if(c.name==="家豪"||c.name==="國強")return{threshold:2,chance:.95};
  if(c.name==="春嬌"||c.patience>=1.3)return{threshold:4,chance:.18};
  if(G.first)return{threshold:3,chance:.5};
@@ -1860,7 +1876,7 @@ function checkRageFromError(){
  if(G.errorsSinceRage>=limit){triggerRageFight("errors");return true;}
  if(G.errorsSinceRage===limit-1){
    G.nearRage=true;
-   say("師傅你到底行不行！再出錯一次，我真的要翻臉了！");
+   say(G.cust.azhi?"兄弟你認真一點啦！再出錯我面子掛不住，真的要翻臉了！":"師傅你到底行不行！再出錯一次，我真的要翻臉了！");
    floatTxt("💢 客人快爆氣了！再失誤就開扁！",14,4);
    sfx("bad");
  }
@@ -1873,7 +1889,7 @@ function triggerRageFight(reason){
  G.selTool=null;
  Array.prototype.forEach.call($("tools").children,function(b){b.classList.remove("sel")});
  $("face").classList.add("angry");
- say(reason==="mood"?pick(["我心情爛到爆炸了！不修了，先開扁再說！！","忍無可忍！今天這口氣我吞不下去，開扁！"]):reason==="patience"
+ say(G.cust.azhi?pick(["兄弟，我阿志頭都推這麼高了你還這樣搞？面子掛不住啦，先開扁！","我兄弟都在看捏，今天這口氣我吞不下去，開扁！","挺你才來你這修，你給我修成這樣？來，單挑！"]):reason==="mood"?pick(["我心情爛到爆炸了！不修了，先開扁再說！！","忍無可忍！今天這口氣我吞不下去，開扁！"]):reason==="patience"
    ?pick(["等到天荒地老了！我的耐心到極限了，先開扁再說！","不修了！等這麼久，師傅你先吃我一拳！","我忍很久了！今天不扁你我不走！"])
    :pick(["師傅你到底行不行！一直出錯，先扁你一頓再說！","修成這樣還敢開店？來，單挑！","我的車被你亂修，我忍不下去了，開扁！"]));
  floatTxt("💢 "+G.cust.name+" 爆氣了！！",28,4);
@@ -2082,6 +2098,7 @@ function finishRepair(){
  if(G.event&&G.event.id==="quake")ach("quake","地震中修完車，穩如泰山");
  if(grade==="S")ach("s1","拿到 S 評級");
  if(G.cust.name==="家豪")ach("jiahao","修好家豪的車，外送不遲到");
+ if(G.cust.azhi)ach("azhi","修好阿志的改裝車，兄弟挺你");
  say(G.cust.thanks);
  $("scooterWrap").classList.add("fixed");
  floatTxt("💨 轟隆隆——修好了！",26,18,"#0b6b4f");
@@ -2400,7 +2417,8 @@ function enemyPower(mode,nameOverride,scale){
   "美玉":{mul:.98,atk:.88,speed:.96,block:.44,aggro:.5,title:"🛡️ 比價護盾（超會擋）"},
   "春嬌":{mul:1.06,atk:1.0,speed:.88,block:.24,aggro:.55,title:"👵 阿嬤的菜籃拳"},
   "阿珠":{mul:1.1,atk:1.06,speed:.98,block:.22,aggro:.6,title:"🧺 市場攤販之力"},
-  "文雄":{mul:1.06,atk:1.0,speed:1.02,block:.2,aggro:.6,title:"🚕 老司機拳法"}
+  "文雄":{mul:1.06,atk:1.0,speed:1.02,block:.2,aggro:.6,title:"🚕 老司機拳法"},
+  "阿志":{mul:1.16,atk:1.1,speed:1.22,block:.24,aggro:.8,title:"⛓️ 阿志頭・兄弟拳"}
  };
  var p=table[name]||{mul:.96,atk:.94,speed:.96,block:.16,aggro:.54,title:""};
  var i=G.custIdx;
@@ -2458,22 +2476,35 @@ function startFight(mode){
  player.hp=G.playerHp;
  var enemy=mode==="debt"
    ?mkFighter(360,false,pw.hp,"#111111","🕶️",debtBossName,pw)
-   :mkFighter(360,false,pw.hp,pw.boss?"#7a1020":pick(enemyColors),G.cust.face,G.cust.name,pw);
+   :mkFighter(360,false,pw.hp,G.cust.azhi?"#111111":pw.boss?"#7a1020":pick(enemyColors),G.cust.face,G.cust.name,pw);
  if(mode==="debt")enemy.isCollector=true;
+ if(mode!=="debt"&&G.cust.azhi)enemy.azhi=true;
  var fighters=[player,enemy];
  /* 多方混戰：約 1/4 場次觸發，後段更高；客人之間也會互打 */
  var meleeChance=G.custIdx===0?.08:Math.min(.4,.2+G.custIdx*.025);
- var meleeLine="";
- if(mode!=="debt"&&Math.random()<meleeChance){
+ var meleeLine="";var brotherJoined=false;
+ /* 阿志揪兄弟：爆氣最容易一通電話叫兄弟衝進來挺他，後段可能來兩個 */
+ if(mode!=="debt"&&G.cust.azhi&&Math.random()<(mode==="rage"?.68:.42)){
+   brotherJoined=true;
+   var broCount=(G.custIdx>=6&&Math.random()<.4)?2:1;
+   var broNames=["兄弟阿偉","兄弟阿哲"];
+   for(var bi=0;bi<broCount;bi++){
+     var bpw=enemyPower(mode,"阿志",.58);
+     var bro=mkFighter(bi===0?285:425,false,bpw.hp,"#1c1c1c","😎",broNames[bi],bpw);
+     bro.azhi=true;bro.isBrother=true;fighters.push(bro);
+   }
+   meleeLine="阿志一通電話，兄弟衝進店裡挺他：「誰動我兄弟！」";
+ }
+ if(mode!=="debt"&&!brotherJoined&&Math.random()<meleeChance){
    var extraCount=(G.custIdx>=5&&Math.random()<.45)?2:1;
    var guestPool=CUSTOMERS.filter(function(c){return c.name!==G.cust.name});
    var spots=[285,425];
    for(var gi=0;gi<extraCount;gi++){
      var guest;
      if(Math.random()<.4){guest=pick(MELEE_GUESTS);meleeLine=guest.line;}
-     else{var gc=pick(guestPool);guest={name:gc.name,face:gc.face,line:"等修車的"+gc.name+"也加入戰局：「我等很久了，算我一份！」"};meleeLine=guest.line;}
+     else{var gc=pick(guestPool);guest={name:gc.name,face:gc.face,azhi:gc.azhi,line:"等修車的"+gc.name+"也加入戰局：「我等很久了，算我一份！」"};meleeLine=guest.line;}
      var gpw=enemyPower(mode,guest.name,.65);
-     fighters.push(mkFighter(spots[gi],false,gpw.hp,pick(enemyColors),guest.face,guest.name,gpw));
+     var gf=mkFighter(spots[gi],false,gpw.hp,guest.azhi?"#111111":pick(enemyColors),guest.face,guest.name,gpw);if(guest.azhi)gf.azhi=true;fighters.push(gf);
    }
  }
  F={mode:mode,pw:pw,t:0,time:fighters.length>2?60:45,over:false,raf:0,lastTs:0,events:[],projectiles:[],particles:[],hazards:[],
@@ -2484,7 +2515,7 @@ function startFight(mode){
     /* 討債集團：專場是大哥先上、小弟接著衝進來；客人場也可能整團隨機亂入（見下方） */
     collectorQueue:mode==="debt"?collectorJoinCount():0,
     collectorRoster:mode==="debt"?gangRoster().slice(1):[],
-    collectorAt:0,collectorSpawned:0,collectorIntruded:false,
+    collectorAt:0,collectorSpawned:0,collectorIntruded:false,brotherCalled:brotherJoined,
     bossLadyAt:(!fighters.some(function(f){return f.name==="老闆娘"})&&Math.random()<.3)?rnd(8,14):0,
     player:player,enemy:enemy};
  if(F.collectorQueue>0)F.collectorAt=rnd(Math.max(2.5,7-dtier),Math.max(4.5,11-dtier));
@@ -2538,6 +2569,11 @@ function spawnJoiner(type){
    f.isCollector=true;
    banner(mate.boss?"🕶️ "+mate.name+"帶隊衝進來了！":"🕶️ "+mate.name+"衝進來幫大哥了！");
    fightLog("🕶️ 討債集團 Lv."+ctier+"，負債 $"+debtNow().toLocaleString()+"，"+f.name+"專打師傅！"+(F.collectorQueue>0?"後面還有 "+F.collectorQueue+" 人！":"")+"被打死直接 Game Over！");
+ }else if(type==="brother"){
+   f=mkFighter(x,false,0,"#1c1c1c","😎",pick(["兄弟阿偉","兄弟阿哲","兄弟阿凱"]),enemyPower(F.mode,"阿志",.58));
+   f.azhi=true;f.isBrother=true;
+   banner("📞 阿志的兄弟衝進來了！");
+   fightLog("🤜🤛 "+f.name+"踹門進來：「兄弟挺你！誰動阿志先過我這關！」加入亂鬥專打師傅！");
  }else{
    var help=Math.random()<.5;
    f=mkFighter(x,false,0,"#ef6aa5","👩‍🍳","老闆娘",enemyPower(F.mode,"國強",1.1));
@@ -2662,6 +2698,7 @@ function applyHit(att,foe,dmg,kb,hurt,crit,label){
    if(foe===F.enemy&&!F.enraged&&foe.hp>0&&foe.hp<foe.maxHp*.35){
      F.enraged=true;banner("🔥 "+foe.name+" 爆氣了！");
      fightLog("🔥 "+foe.name+" 爆氣！速度和攻擊都變強了！");sfx("bad");
+     if(foe.azhi&&!F.brotherCalled&&Math.random()<.55){F.brotherCalled=true;fightLog("📞 阿志拿起電話：「兄弟，我在格鬥機車行，快來挺我！」");fightLater(1.3,function(){if(F&&!F.over)spawnJoiner("brother")});}
    }
  }
  updateFightHud();
@@ -2726,8 +2763,8 @@ function doSkill(att,foe){
        });
      })(i);
    }else{
-     banner("💢 "+att.name+" 的怒氣大招！");
-     fightLog("💢 "+att.name+" 放大招了！快格擋或跳開！");
+     banner(att.azhi?"🤜🤛 "+att.name+"・兄弟連打！":"💢 "+att.name+" 的怒氣大招！");
+     fightLog(att.azhi?"🤜🤛 "+att.name+"使出兄弟連打！拳拳到肉，快格擋或跳開！":"💢 "+att.name+" 放大招了！快格擋或跳開！");
      att.vx=dir*520;att.atkAnim={type:"heavy",t:0,dur:.5};
      for(var j=0;j<4;j++)(function(j){
        fightLater(.16+j*.15,function(){
@@ -2767,9 +2804,9 @@ function doSkill(att,foe){
      fightLog("🛞 輪胎滾滾衝撞！跳起來才躲得掉！");
    }
  }else{
-   var emo=att.isPolice?"🏏":att.isCollector?"🍾":att.isBossLady?pick(["🍳","🪶"]):att.name==="家豪"?"📦":pick(["⛑️","🧋","🍱","👟"]);
-   banner(att.isPolice?"👮 警察丟警棍！嗶嗶嗶——":att.isCollector?"🕶️ 討債集團丟酒瓶！":att.isBossLady?(emo==="🍳"?"🍳 老闆娘的平底鍋！":"🪶 老闆娘的雞毛撢子！"):emo+" "+att.name+" 丟東西了！");sfx("crit");
-   F.projectiles.push({x:att.x+dir*30,y:att.y-74,vx:dir*390,owner:"e",att:att,type:"throw",emoji:emo,dmg:12*att.pw.atk,kb:230,r:20,spin:0});
+   var emo=att.azhi?"👊":att.isPolice?"🏏":att.isCollector?"🍾":att.isBossLady?pick(["🍳","🪶"]):att.name==="家豪"?"📦":pick(["⛑️","🧋","🍱","👟"]);
+   banner(att.azhi?("🤜🤛 "+att.name+" 的兄弟拳！"):att.isPolice?"👮 警察丟警棍！嗶嗶嗶——":att.isCollector?"🕶️ 討債集團丟酒瓶！":att.isBossLady?(emo==="🍳"?"🍳 老闆娘的平底鍋！":"🪶 老闆娘的雞毛撢子！"):emo+" "+att.name+" 丟東西了！");sfx("crit");
+   F.projectiles.push({x:att.x+dir*30,y:att.y-74,vx:dir*390,owner:"e",att:att,type:"throw",emoji:emo,dmg:(att.azhi?15:12)*att.pw.atk,kb:230,r:att.azhi?24:20,spin:0});
  }
  updateFightHud();
 }
@@ -2824,7 +2861,7 @@ function aiThink(e,dt){
      var type=dist>70?"kick":pick(["light","light","heavy","kick"]);
      doAttack(e,p,type);
      /* 連招：Boss/爆氣有機會追打 */
-     var followChance=(e.pw.boss?.26+G.custIdx*.036:((e===F.enemy&&F.enraged)?.21:.09+G.custIdx*.008))+((e.pw.anger||0)/100*.35);
+     var followChance=(e.pw.boss?.26+G.custIdx*.036:((e===F.enemy&&F.enraged)?.21:.09+G.custIdx*.008))+((e.pw.anger||0)/100*.35)+(e.azhi?.14:0);
      if(Math.random()<followChance)
        fightLater(.4,function(){if(!F.over&&!p.dead&&Math.abs(p.x-e.x)<92)doAttack(e,p,pick(["light","kick"]))});
      e.aiMove=0;
@@ -3143,6 +3180,13 @@ function drawFighter(ctx,f){
  ctx.fillText(f.dead?"😵":f.faceEmoji,3,headY+1);
  if(f.isPlayer){ctx.fillStyle="#d92b20";ctx.beginPath();ctx.arc(2,headY-6,17,Math.PI,0);ctx.fill();
    ctx.fillRect(8,headY-9,17,5);}
+ if(f.azhi){ /* 阿志頭：頭頂扁塌直硬、齊平瀏海前端微翹（兩側推高露出頭皮）＋大金鍊 */
+   ctx.fillStyle="#111";ctx.fillRect(-14,headY-25,30,13);
+   ctx.beginPath();ctx.moveTo(16,headY-18);ctx.lineTo(24,headY-27);ctx.lineTo(17,headY-11);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="#ffc400";ctx.lineWidth=4.5;ctx.setLineDash([0.1,6]);
+   ctx.beginPath();ctx.arc(0,shY+4,13,Math.PI*.18,Math.PI*.82);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle="#ffc400";ctx.beginPath();ctx.arc(0,shY+17,4,0,7);ctx.fill();
+ }
  /* 前手/出拳 */
  var punch=0,fistR=8;
  if(f.atkAnim&&(f.atkAnim.type==="light"||f.atkAnim.type==="heavy"||f.atkAnim.type==="weapon")){
@@ -3155,6 +3199,7 @@ function drawFighter(ctx,f){
  ctx.fillStyle=f.isPlayer&&G.upgrades.glove?"#d92b20":"#f2c29b";
  ctx.strokeStyle="#111";ctx.lineWidth=2.5;
  ctx.beginPath();ctx.arc(23+punch,shY+14-(punch?2:9),fistR,0,7);ctx.fill();ctx.stroke();
+ if(f.azhi){ctx.strokeStyle="#3a4a6b";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(14+punch*.7,shY+13-(punch?2:9));ctx.lineTo(20+punch,shY+14-(punch?2:9));ctx.stroke();} /* 包手刺青 */
  if(f.weapon){
    var swing=f.atkAnim&&f.atkAnim.type==="weapon"?Math.sin(Math.PI*clamp(f.atkAnim.t/f.atkAnim.dur,0,1))*1.5-.5:-.35;
    ctx.save();ctx.translate(26+punch,shY+12-(punch?2:9));ctx.rotate(swing);
@@ -3302,7 +3347,7 @@ function endFight(win){
      G.nextDemandIn=Math.max(G.nextDemandIn,10);
      G.phase="repair";
      $("face").classList.remove("angry");
-     say("……好啦，我冷靜了。師傅你好好修，修好我付錢"+(rageReward>0?"，剛才鬧事的賠償金 $"+rageReward+" 我也付":"")+"，小費就看你表現了");
+     say(G.cust.azhi?"……好啦兄弟，我冷靜了，剛才是我衝動。"+(rageReward>0?"賠償金 $"+rageReward+" 我付，":"")+"車修好小費一樣挺你，面子給你做足！":"……好啦，我冷靜了。師傅你好好修，修好我付錢"+(rageReward>0?"，剛才鬧事的賠償金 $"+rageReward+" 我也付":"")+"，小費就看你表現了");
      floatTxt("😮‍💨 客人冷靜了，繼續修車！"+(rageReward>0?" 賠償金 +$"+rageReward:""),20,6,"#0b6b4f");
      ach("rageWin","打贏爆氣客人，讓他冷靜下來繼續修");
      renderAll();startTimer();

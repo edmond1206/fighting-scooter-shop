@@ -55,6 +55,21 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 .bar i{display:block;height:100%;transition:width .25s}
 #patienceFill{background:linear-gradient(90deg,#ff5a3c,var(--yellow),#35c759)}
 #satFill{background:#ff7ab8}
+#playerHpFill{background:linear-gradient(90deg,#d92b20,#ff7a1a,#35c759)}
+#playerHpNum{min-width:76px}
+#hpWarn{display:none;margin:4px 0 2px;background:#d92b20;color:#fff;border:3px solid var(--ink);border-radius:10px;padding:5px 8px;font-size:13.5px;font-weight:900;text-align:center;line-height:1.4;animation:blinkbar .7s steps(2) infinite}
+#hpWarn.on{display:block}
+#healBar{margin-top:10px;background:#fff0ee;border:3px solid var(--red);border-radius:12px;padding:8px}
+#healBar.low{animation:blinkbar .8s steps(2) infinite}
+#healTitle{font-weight:900;font-size:15.5px;color:#7a1d12;line-height:1.45}
+#healTitle small{display:block;font-size:12px;color:#8a5a00}
+#healItems{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.healItem{background:#fff;border:3px solid var(--red);border-radius:12px;padding:7px 4px;font-size:12.5px;font-weight:800;line-height:1.4;box-shadow:0 3px 0 #0006}
+.healItem .ic{font-size:25px;display:block}
+.healItem .healAmt{color:#0b6b4f;font-size:14px}
+.healItem .price{color:var(--red);font-size:14px}
+.healItem:active{transform:scale(.96)}
+.healItem:disabled{background:#e3e0d8;border-color:#999;color:#777;opacity:.5;filter:grayscale(.85);box-shadow:none;cursor:not-allowed}
 #faceWrap{position:relative;flex:none}
 #face{transition:background .3s}
 #moodBadge{position:absolute;right:-9px;bottom:-9px;font-size:20px;background:#fff;border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;box-shadow:2px 2px 0 #0005}
@@ -151,11 +166,14 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 .payLine .big{font-size:30px;color:var(--red)}
 .smallBtn{display:inline-block;margin:12px auto 2px;background:var(--green);color:#fff;border:3px solid var(--ink);border-radius:99px;font-size:16px;font-weight:900;padding:8px 30px;box-shadow:0 4px 0 #0007}
 .smallBtn:active{transform:scale(.94)}
-.shopCard{display:block;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;line-height:1.4;text-decoration:none;color:var(--ink);text-align:center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.shopCard .ic{font-size:26px;display:block}
+/* 商品卡與升級裝備卡共用 .upg 版面，完全一致：錢夠可點（點了扣錢開連結），錢不夠同樣變灰不能點，不多任何字樣或標記 */
+.shopCard{display:block;text-decoration:none;text-align:center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.shopCard.locked{opacity:.45;pointer-events:none}
+.shopCard.owned{cursor:default}
+.upg .eff{font-weight:900;color:#0b6b4f}
 .shopCard.dayShop{width:calc(50% - 4px);margin:12px auto 0}
 .upgrades{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-.upg{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;line-height:1.4;position:relative}
+.upg{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;line-height:1.4;position:relative;color:var(--ink)}
 .upg .ic{font-size:26px;display:block}
 .upg:disabled{opacity:.45}
 .upg.owned{background:#e4f6ee;border-color:var(--green);opacity:1}
@@ -167,9 +185,46 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 .upg .price{font-size:14px;color:var(--red)}
 .upg.deal,.shopCard.deal{animation:dealIn .35s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes dealIn{from{transform:translateY(14px) scale(.85) rotate(-2deg);opacity:0}}
-#shopBar{display:flex;align-items:center;gap:8px;margin-top:14px;background:#111;color:#ffe95e;border:3px solid var(--ink);border-radius:12px;padding:6px 10px}
-#shopBar .shopTitle{font-weight:900;font-size:15px;text-align:left;line-height:1.3}
+#shopBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;background:#111;color:#ffe95e;border:3px solid var(--ink);border-radius:12px;padding:6px 10px}
+#shopBar .shopTitle{flex:1 1 130px;font-weight:900;font-size:15px;text-align:left;line-height:1.3}
 #shopBar .shopTitle small{display:block;font-size:11px;color:#fff;opacity:.85;font-weight:700}
+#shopMoney{flex:none;background:var(--yellow);color:var(--ink);border:3px solid #fff;border-radius:99px;font-weight:900;font-size:16px;padding:3px 12px;white-space:nowrap;box-shadow:0 3px 0 #0007}
+#hudMoney.debt{color:#ff5a3c}
+#shopMoney.debt,#dayMoney.debt{background:#d92b20;color:#fff}
+#debtBar{display:none;margin-top:10px;background:#ffe3de;border:3px solid var(--red);border-radius:12px;padding:8px 10px;text-align:left;font-weight:900;color:#7a1d12;line-height:1.5}
+#debtBar.on{display:block}
+#debtBar .debtProg{height:14px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:5px}
+#debtBar .debtProg i{display:block;height:100%;background:linear-gradient(90deg,#ff7a1a,#35c759)}
+/* 負債警示：一負債討債集團直接衝進店裡（見 #gangOv 登場演出），紅框只是欠錢狀態標示，還清才解除 */
+body.debtMode::after{content:"";position:fixed;inset:0;border:6px solid #d92b20;box-shadow:inset 0 0 0 3px #ffc400,inset 0 0 42px #d92b2099;pointer-events:none;z-index:90;animation:debtFrame .8s steps(2) infinite}
+@keyframes debtFrame{50%{border-color:#ff7a1a;box-shadow:inset 0 0 0 3px #d92b20,inset 0 0 58px #d92b20cc}}
+#debtModeBar{display:none;background:repeating-linear-gradient(45deg,#d92b20 0 18px,#7a1020 18px 36px);color:#fff;padding:7px 10px;position:relative;z-index:5;text-align:center;font-weight:900;font-size:15.5px;line-height:1.35;border-bottom:4px solid #111;text-shadow:1px 1px 0 #000}
+#debtModeBar.on{display:block;animation:blinkbar .8s steps(2) infinite}
+#debtModeBar small{display:block;font-size:11.5px;font-weight:800}
+/* 討債集團登場：大哥+小弟踹門衝進店裡，跟客人完全無關的獨立角色群 */
+#gangOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 38%,#5c0d12e8,#12040acc 72%)}
+#gangOv.on{display:flex}
+#gangCard{max-width:560px;width:100%;text-align:center;color:#fff;animation:gangShake .45s}
+@keyframes gangShake{20%{transform:translate(-7px,3px) rotate(-.8deg)}45%{transform:translate(6px,-3px) rotate(.8deg)}70%{transform:translate(-4px,2px)}}
+#gangKick{font-weight:900;font-size:17px;color:#ffc400;text-shadow:2px 2px 0 #000}
+#gangTitle{margin:2px 0 6px;font-size:clamp(28px,8vw,42px);font-weight:900;color:#fff;text-shadow:3px 3px 0 var(--red),6px 6px 0 #000}
+#gangRow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,2vw,14px);margin:8px 0 4px}
+.gangMember{display:flex;flex-direction:column;align-items:center;animation:gangIn .5s cubic-bezier(.2,1.7,.4,1) backwards}
+@keyframes gangIn{from{transform:translateX(90px) translateY(26px) scale(.5) rotate(7deg);opacity:0}}
+.gangMember .gFace{font-size:clamp(48px,15vw,72px);line-height:1.05;filter:drop-shadow(3px 4px 0 #0009)}
+.gangMember.boss .gFace{font-size:clamp(74px,23vw,108px)}
+.gangMember .gBody{font-size:clamp(30px,9vw,44px);line-height:1;margin-top:-8px}
+.gangMember.boss .gBody{font-size:clamp(42px,13vw,60px)}
+.gangMember .gName{background:#111;color:#ffe95e;border:2.5px solid #ffc400;border-radius:99px;font-weight:900;font-size:12.5px;padding:1px 10px;margin-top:3px;white-space:nowrap}
+.gangMember.boss .gName{background:var(--red);color:#fff;font-size:14.5px}
+#gangLine{background:#fff;color:var(--ink);border:3.5px solid #111;border-radius:16px;font-weight:900;font-size:clamp(16px,4.6vw,20px);line-height:1.45;padding:10px 14px;margin:12px auto 0;max-width:480px;box-shadow:5px 5px 0 #0009}
+#gangSub{font-weight:800;font-size:13.5px;line-height:1.55;color:#ffd9d2;margin-top:10px;text-shadow:1px 1px 0 #000}
+#gangFightBtn{margin-top:14px;background:linear-gradient(#ff7a1a,#d92b20);color:#fff;border:3.5px solid #fff;border-radius:16px;font-size:20px;font-weight:900;padding:12px 30px;box-shadow:0 5px 0 #000a;animation:pulse .5s infinite}
+#gangFightBtn:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){#gangCard,.gangMember,#gangFightBtn{animation:none}}
+.healItem.credit{border-style:dashed;background:#fff3cd}
+.upg.credit{border-style:dashed;background:#fff3cd}
+#dayMoney{display:inline-block;background:#111;color:#ffe95e;border:3px solid var(--ink);border-radius:99px;font-weight:900;font-size:17px;padding:4px 18px;margin-top:12px}
 #refreshBtn{margin-left:auto;flex:none;background:linear-gradient(#ff7a1a,#d92b20);color:#fff;border:3px solid #fff;border-radius:99px;font-size:15px;font-weight:900;padding:6px 16px;box-shadow:0 3px 0 #0007;line-height:1.25}
 #refreshBtn small{display:block;font-size:11px;font-weight:800}
 #refreshBtn:active{transform:scale(.93)}
@@ -221,7 +276,490 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 #toast.on{opacity:1;transform:translateX(-50%) scale(1)}
 #dayStats{font-size:16px;font-weight:800;line-height:1.9;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 16px;margin:10px 0}
 #titleBig{font-size:40px;font-weight:900;color:var(--red);text-shadow:3px 3px 0 var(--yellow);line-height:1.2}
+/* 開場介紹：進遊戲先看玩法，按開始遊戲才進第一位客人（計時也才開始跑） */
+#introOv{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 30%,#1d5c48f2,#0c2b21f7 75%)}
+#introOv.on{display:flex}
+#introCard{background:var(--paper);border:4px solid var(--ink);border-radius:20px;max-width:460px;width:100%;max-height:94dvh;overflow-y:auto;padding:0 0 18px;text-align:center;box-shadow:6px 6px 0 #0009;animation:demandIn .35s cubic-bezier(.2,1.6,.4,1)}
+#introSign{background:var(--green);color:#fff;padding:16px 12px 12px;border-bottom:5px solid var(--yellow);border-radius:15px 15px 0 0}
+#introSign .introFace{font-size:52px;line-height:1.1}
+#introSign h2{margin:2px 0 2px;font-size:clamp(30px,9vw,40px);letter-spacing:3px;text-shadow:3px 3px 0 #0007}
+#introSign .introSub{font-size:15px;font-weight:900;color:#ffe95e;letter-spacing:1px}
+#introHow{padding:12px 16px 2px;text-align:left}
+.introRow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid var(--ink);border-radius:13px;padding:8px 11px;margin:7px 0;box-shadow:3px 3px 0 #0004}
+.introRow .ic{font-size:27px;line-height:1.2;flex:none}
+.introRow b{font-size:16px}
+.introRow p{margin:1px 0 0;font-size:13.5px;font-weight:700;line-height:1.45;color:#4a463c}
+#introTip{font-size:12.5px;font-weight:800;color:#7a1d12;padding:6px 16px 0;line-height:1.5}
+#startBtn{display:block;margin:14px auto 0;background:linear-gradient(#ff7a1a,#d92b20);color:#fff;border:4px solid var(--ink);border-radius:99px;font-size:26px;font-weight:900;padding:13px 52px;box-shadow:0 6px 0 #0008;letter-spacing:3px;animation:pulse .6s infinite}
+#startBtn:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){#introCard,#startBtn{animation:none}}
 @media (max-height:700px){#stage{height:216px}#face{width:58px;height:58px;font-size:42px}#bubble{min-height:58px}}
+/* ===== 一面全顯示：所有畫面鎖定 100dvh、不上下滑 ===== */
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{padding:0}
+#app{height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#app>*{flex:none}
+#inappBar{padding:5px 9px;gap:6px}
+#inappBar .inappTxt{font-size:12.5px;line-height:1.35}
+#inappBar .inappTxt b{font-size:14px}
+#inappBar .inappTxt small{font-size:10.5px}
+#inappClose{width:28px;height:28px;min-height:28px}
+#sign{padding:5px 11px 4px}
+#sign h1{font-size:19px}
+#sign .sub{font-size:10px}
+#hud{font-size:12px;line-height:1.25}
+#hud .money{font-size:16px}
+#ticker{font-size:11px;padding:2px 0}
+#eventBar{padding:3px}
+#eventBar div{font-size:13px;padding:2px}
+#debtModeBar{font-size:13px;padding:4px 8px}
+#debtModeBar small{font-size:10px}
+#cust{padding:6px 11px 2px;gap:8px}
+#face{width:48px;height:48px;font-size:34px}
+#moodBadge{width:26px;height:26px;font-size:15px;right:-7px;bottom:-7px}
+#bubble{min-height:48px;padding:5px 9px}
+#custName{font-size:15px}
+#speech{font-size:13.5px;line-height:1.35}
+#bars{padding:3px 11px 0}
+.barRow{font-size:11px;margin:2px 0;gap:6px}
+.bar{height:12px}
+.barRow b{font-size:12px;min-width:38px}
+#moodNum{min-width:88px;font-size:11.5px}
+#playerHpNum{min-width:66px}
+#combo{font-size:16px}
+#hpWarn{font-size:11.5px;padding:3px 7px;margin:3px 0 1px;line-height:1.3}
+#stage{flex:1 1 auto;min-height:64px;height:auto;margin:0 6px;container-type:size}
+#shopDeco{font-size:16px}
+#challenge{font-size:10.5px;padding:3px 7px}
+#scooterWrap{bottom:2px;width:min(460px,97%,200cqh)}
+#jobBar{margin:2px 11px 0;padding:5px 9px}
+#jobTitle{font-size:14.5px}
+#steps{gap:4px;margin-top:4px}
+.step{font-size:11px;padding:2px 7px}
+#hint{font-size:13.5px;min-height:22px;padding:3px 8px 1px}
+#tools{gap:5px;padding:3px 11px 4px}
+.tool{font-size:12px;padding:3px 2px 2px;border-radius:10px}
+.tool .ic{font-size:20px}
+#quiz{margin:3px 11px 5px;padding:8px 10px}
+#quizQ{font-size:14px;line-height:1.4;margin-bottom:5px}
+.quizOpt{padding:7px 10px;margin:4px 0;font-size:14px}
+#fightBtn{margin:1px auto 7px;font-size:15px;padding:6px 24px}
+/* 覆蓋層卡片：一屏高度、內部不捲動 */
+.overlay{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.card{height:100%;max-height:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:10px 12px}
+.card h2{font-size:21px;margin:1px 0 4px}
+#aokeOv .card{height:auto;max-height:100%}
+#resultOv .card{justify-content:flex-start}
+#grade{font-size:clamp(34px,6.2dvh,52px)!important;line-height:1.05}
+.payLine{font-size:clamp(11.5px,1.75dvh,14.5px);line-height:1.4}
+.payLine .big{font-size:clamp(18px,2.8dvh,24px)}
+#debtBar{margin-top:6px;padding:6px 8px;font-size:clamp(10.5px,1.55dvh,12.5px);line-height:1.4}
+#debtBar .debtProg{height:10px;margin-top:3px}
+#healBar{margin-top:6px;padding:6px 7px}
+#healTitle{font-size:clamp(12px,1.8dvh,14.5px);line-height:1.35}
+#healTitle small{font-size:clamp(9.5px,1.35dvh,11px);line-height:1.35}
+#healItems{grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
+.healItem{font-size:clamp(9.5px,1.4dvh,11.5px);padding:4px 2px;line-height:1.3;border-radius:10px}
+.healItem .ic{font-size:clamp(15px,2.3dvh,19px)}
+.healItem .healAmt,.healItem .price{font-size:clamp(10px,1.5dvh,12.5px)}
+#shopBar{margin-top:6px;padding:5px 8px;gap:6px}
+#shopBar .shopTitle{font-size:14px;flex:1 1 105px}
+#shopBar .shopTitle small{font-size:10px}
+#shopMoney{font-size:14px;padding:2px 10px}
+#refreshBtn{font-size:13px;padding:4px 11px}
+#refreshBtn small{font-size:10px}
+.upgrades{grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+.upg{font-size:clamp(9.5px,1.35dvh,11px);line-height:1.3;padding:4px 3px;border-radius:10px}
+.upg .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.upg .ic{font-size:clamp(16px,2.5dvh,21px)}
+.upg .rare{font-size:9.5px;padding:0 6px}
+.upg .price{font-size:clamp(10.5px,1.6dvh,13px)}
+.smallBtn{margin:8px auto 0;font-size:16px;padding:7px 30px}
+#nextBtn{margin-top:auto}
+.shopCard.dayShop{width:min(230px,64%);margin:8px auto 0}
+/* 打烊 */
+#titleBig{font-size:clamp(26px,4.6dvh,38px)}
+#dayStats{font-size:clamp(12px,1.85dvh,15px);line-height:1.55;padding:8px 13px;margin:7px 0}
+#dayMoney{font-size:15px;padding:3px 15px;margin-top:6px}
+.choiceRow{gap:8px;margin-top:8px}
+.choiceRow button{font-size:15px;padding:8px 16px}
+/* 格鬥 */
+#fightCard{padding:8px 9px 9px;justify-content:center}
+#fightCard h2{font-size:17px;margin:0 0 2px}
+#powerTag{font-size:11px;padding:2px 11px;margin:0 0 5px}
+.fighterHud .fname{font-size:12.5px}
+.hpOuter{height:16px}
+.enOuter{height:8px;margin-top:2px}
+#fightClock{width:42px;height:42px;font-size:17px}
+#extraHud{gap:5px;margin-top:4px}
+.extraFighter{font-size:10.5px;padding:3px 6px}
+#arenaWrap{flex:none;margin-top:5px}
+#arena{width:100%;height:auto}
+#comboDisp{font-size:24px}
+#skillBanner{font-size:20px;padding:5px 16px}
+#koDisp{font-size:clamp(56px,12dvh,96px)}
+#fightLog{font-size:13px;min-height:20px;margin-top:5px;line-height:1.35}
+#touchPad{margin-top:4px;gap:6px}
+.padCluster{gap:5px}
+.padBtn{height:clamp(40px,6.4dvh,52px);border-radius:12px}
+#keyHint{font-size:10.5px;margin-top:5px;line-height:1.4}
+/* 開場介紹 */
+#introOv{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#introCard{height:100%;max-height:none;overflow:hidden;display:flex;flex-direction:column;padding:0 0 12px}
+#introSign{padding:8px 12px 6px;flex:none}
+#introSign .introFace{font-size:clamp(26px,4dvh,36px)}
+#introSign h2{font-size:clamp(24px,4dvh,32px)}
+#introSign .introSub{font-size:13.5px}
+#introHow{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 13px 2px}
+.introRow{gap:8px;padding:5px 10px;margin:3px 0;border-radius:11px}
+.introRow .ic{font-size:clamp(20px,3.2dvh,26px)}
+.introRow b{font-size:14.5px}
+.introRow p{font-size:clamp(11px,1.55dvh,12.5px);line-height:1.35}
+#introTip{font-size:11.5px;padding:4px 14px 0;line-height:1.4;flex:none}
+#startBtn{margin:8px auto 0;font-size:clamp(19px,3.1dvh,23px);padding:9px 44px;flex:none}
+/* 客人打斷 / 討債登場 */
+#demand{padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#demandCard{max-height:100%;overflow:hidden;padding:12px 12px 9px}
+#demandHead{font-size:17px}
+#demandSub{font-size:11.5px;margin:2px 0 6px}
+#demandQ{font-size:15.5px;padding:8px 11px;line-height:1.4}
+#demandBar{margin:7px 0 3px}
+.demandOpt{padding:8px 11px;margin:5px 0;font-size:14.5px}
+#gangOv{padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#gangCard{max-height:100%;overflow:hidden}
+#gangKick{font-size:15px}
+#gangTitle{font-size:clamp(24px,7vw,38px)}
+#gangRow{gap:clamp(2px,1.2vw,10px);margin:5px 0 2px}
+.gangMember{min-width:0;flex:0 1 auto}
+.gangMember .gFace{font-size:calc(clamp(40px,13vw,64px)*var(--gscale,1))}
+.gangMember.boss .gFace{font-size:calc(clamp(60px,19vw,92px)*var(--gscale,1))}
+.gangMember .gBody{font-size:calc(clamp(24px,7.5vw,38px)*var(--gscale,1))}
+.gangMember.boss .gBody{font-size:calc(clamp(34px,11vw,52px)*var(--gscale,1))}
+.gangMember .gName{font-size:11px;padding:1px 7px}
+.gangMember.boss .gName{font-size:12.5px}
+#gangLine{font-size:clamp(14.5px,4.2vw,18px);padding:8px 12px;margin-top:9px;line-height:1.4}
+#gangSub{font-size:12px;line-height:1.45;margin-top:7px}
+#gangFightBtn{margin-top:10px;font-size:18px;padding:10px 26px}
+/* 結算卡保險：文字區（結算明細/負債條）可被壓縮，回血區、商店六格與「下一位」永遠完整顯示、不被裁掉 */
+#resultOv .card>*{flex:none}
+#resultOv #resultBody,#resultOv #debtBar{flex:0 1 auto;min-height:0;overflow:hidden}
+#nextBtn{flex:none}
+/* 結算負債時最擠（多負債條+還債行）：整卡再壓一級，六格+回血+下一位仍一面完整可見 */
+#resultOv .card:has(#debtBar.on){padding:8px 10px}
+#resultOv .card:has(#debtBar.on) #grade{font-size:26px!important;line-height:1}
+#resultOv .card:has(#debtBar.on) h2{font-size:17px;margin:0 0 2px}
+#resultOv .card:has(#debtBar.on) .payLine{font-size:11px;line-height:1.28}
+#resultOv .card:has(#debtBar.on) .payLine .big{font-size:17px}
+#resultOv .card:has(#debtBar.on) #debtBar{margin-top:4px;padding:5px 7px;font-size:11px;line-height:1.3}
+#resultOv .card:has(#debtBar.on) #debtBar .debtProg{height:8px;margin-top:2px}
+#resultOv .card:has(#debtBar.on) #healBar{margin-top:4px;padding:5px 6px}
+#resultOv .card:has(#debtBar.on) #healTitle{font-size:13px}
+#resultOv .card:has(#debtBar.on) #healTitle small{display:none}
+#resultOv .card:has(#debtBar.on) #healItems{margin-top:4px;gap:4px}
+#resultOv .card:has(#debtBar.on) .healItem{font-size:10px;line-height:1.25;padding:3px 2px}
+#resultOv .card:has(#debtBar.on) .healItem .ic{font-size:13px}
+#resultOv .card:has(#debtBar.on) .healItem .healAmt,#resultOv .card:has(#debtBar.on) .healItem .price{font-size:11px}
+#resultOv .card:has(#debtBar.on) #shopBar{margin-top:4px;padding:4px 7px}
+#resultOv .card:has(#debtBar.on) #shopBar .shopTitle{font-size:13px}
+#resultOv .card:has(#debtBar.on) #shopBar .shopTitle small{display:none}
+#resultOv .card:has(#debtBar.on) #shopMoney{font-size:13px;padding:2px 9px}
+#resultOv .card:has(#debtBar.on) #refreshBtn{font-size:12px;padding:3px 10px}
+#resultOv .card:has(#debtBar.on) #refreshBtn small{font-size:9.5px}
+#resultOv .card:has(#debtBar.on) .upgrades{margin-top:4px;gap:4px}
+#resultOv .card:has(#debtBar.on) .upg{font-size:10px;line-height:1.25;padding:3px 2px}
+#resultOv .card:has(#debtBar.on) .upg .ic{font-size:14px}
+#resultOv .card:has(#debtBar.on) .upg .rare{font-size:9px}
+#resultOv .card:has(#debtBar.on) .upg .desc{-webkit-line-clamp:1}
+#resultOv .card:has(#debtBar.on) .upg .price{font-size:12px}
+#resultOv .card:has(#debtBar.on) #nextBtn{font-size:15px;padding:6px 28px}
+@media (max-height:700px){
+ #sign .sub{display:none}
+ #keyHint{display:none}
+ #healTitle small{display:none}
+ #shopBar .shopTitle small{display:none}
+ .introRow p{font-size:11px}
+}
+@media (max-height:580px){
+ #challenge{display:none}
+ .barRow{margin:1px 0}
+ .tool .ic{font-size:17px}
+ #introTip{display:none}
+}
+/* ===== 所有畫面底部按鈕保險：舞台/文字區先縮，開扁・下一位・開始遊戲等永遠完整可見 ===== */
+#stage{min-height:0}
+#cust,#jobBar,#hint{flex:0 1 auto;min-height:0;overflow:hidden}
+#fightBtn,#tools,#quiz{flex:none}
+#introHow{overflow:hidden}
+.introRow{min-height:0;overflow:hidden}
+#gangCard{height:100%;display:flex;flex-direction:column;justify-content:center}
+#gangRow{flex:0 1 auto;min-height:0;overflow:hidden}
+#gangLine,#gangSub{flex:0 1 auto;min-height:0;overflow:hidden}
+#gangFightBtn{flex:none;align-self:center}
+#demandCard{display:flex;flex-direction:column}
+#demandQ{flex:0 1 auto;min-height:0;overflow:hidden}
+.demandOpt{flex:none}
+#dayStats{flex:0 1 auto;min-height:0;overflow:hidden}
+#dayOv .choiceRow,#aokeOv .choiceRow{flex:none}
+#arenaWrap{width:min(100%,calc((100dvh - 300px)*16/9));margin-left:auto;margin-right:auto}
+/* 矮螢幕（手機瀏覽器工具列吃掉高度時）：壓縮上方內容，留足底部開扁按鈕空間 */
+@media (max-height:820px){
+ #sign{padding:4px 11px 3px}
+ #sign .sub{display:none}
+ #sign h1{font-size:18px}
+ #hud{display:flex;align-items:center;gap:8px;font-size:11.5px}
+ #hud .money{font-size:15px}
+ #ticker{font-size:10.5px;padding:2px 0}
+ #cust{padding:5px 11px 1px}
+ #face{width:44px;height:44px;font-size:31px}
+ #bubble{min-height:44px;padding:4px 9px}
+ #custName{font-size:14px}
+ #speech{font-size:12.5px;line-height:1.3}
+ #bars{padding:2px 11px 0}
+ .barRow{font-size:10.5px;margin:1px 0}
+ .bar{height:11px}
+ #jobBar{padding:4px 9px}
+ #jobTitle{font-size:13.5px}
+ #steps{margin-top:3px;gap:3px}
+ .step{font-size:10.5px;padding:1px 6px}
+ #hint{font-size:12.5px;min-height:19px;padding:2px 8px 0}
+ #quiz{padding:7px 9px;margin:2px 11px 4px}
+ #quizQ{font-size:13px;line-height:1.35;margin-bottom:4px}
+ .quizOpt{padding:6px 10px;margin:3px 0;font-size:13.5px}
+ #tools{gap:4px;padding:2px 11px 3px}
+ .tool{font-size:11.5px;padding:2px 2px 1px}
+ .tool .ic{font-size:18px}
+ #fightBtn{font-size:14.5px;padding:5px 22px;margin:1px auto 5px}
+ #eventBar div{font-size:12px}
+ #debtModeBar{font-size:12px;padding:3px 8px}
+ #hpWarn{font-size:11px;padding:2px 7px}
+}
+/* ===== 電腦版（>768px）：寬容器、大字體大間距、商店格子更大，一屏不捲動但寬鬆清楚 ===== */
+@media (min-width:769px){
+ #app{max-width:760px}
+ #sign{padding:10px 18px 8px}
+ #sign h1{font-size:27px;letter-spacing:3px}
+ #sign .sub{font-size:12.5px}
+ #hud{font-size:14px;line-height:1.4}
+ #hud .money{font-size:21px}
+ #ticker{font-size:13px;padding:4px 0}
+ #eventBar div{font-size:15px;padding:4px}
+ #debtModeBar{font-size:15px;padding:6px 10px}
+ #cust{padding:12px 18px 4px;gap:14px}
+ #face{width:66px;height:66px;font-size:46px}
+ #moodBadge{width:34px;height:34px;font-size:20px}
+ #bubble{min-height:66px;padding:9px 14px}
+ #custName{font-size:19px}
+ #speech{font-size:16.5px;line-height:1.5}
+ #bars{padding:6px 18px 0}
+ .barRow{font-size:13px;margin:4px 0;gap:10px}
+ .bar{height:18px}
+ .barRow b{font-size:14px}
+ #moodNum{font-size:13px}
+ #shopDeco{font-size:24px;left:12px}
+ #challenge{font-size:12.5px;padding:5px 10px}
+ #scooterWrap{width:min(640px,96%,200cqh)}
+ #jobBar{margin:4px 18px 0;padding:9px 14px}
+ #jobTitle{font-size:18px}
+ #steps{gap:6px;margin-top:7px}
+ .step{font-size:13.5px;padding:4px 11px}
+ #hint{font-size:16px;min-height:27px;padding:6px 10px 2px}
+ #quiz{margin:6px 18px 8px;padding:14px 16px}
+ #quizQ{font-size:16.5px;line-height:1.5;margin-bottom:9px}
+ .quizOpt{padding:11px 14px;margin:7px 0;font-size:16px}
+ #tools{grid-template-columns:repeat(8,1fr);gap:8px;padding:6px 18px 8px}
+ .tool{font-size:13.5px;padding:7px 2px 5px;border-radius:13px}
+ .tool .ic{font-size:27px}
+ #fightBtn{font-size:19px;padding:9px 38px;margin:3px auto 12px}
+ /* 覆蓋層卡片放寬放大 */
+ .card{max-width:680px;padding:16px 20px}
+ .card h2{font-size:27px}
+ #fightCard{max-width:820px;padding:14px 16px}
+ #demandCard{max-width:620px;padding:18px 18px 14px}
+ #demandHead{font-size:21px}
+ #demandQ{font-size:18px;padding:12px 14px}
+ .demandOpt{padding:11px 14px;font-size:16.5px}
+ #gangCard{max-width:720px}
+ #gangFightBtn{font-size:22px;padding:13px 36px}
+ #introCard{max-width:680px}
+ #introSign{padding:16px 16px 12px}
+ #introSign .introFace{font-size:clamp(34px,5dvh,48px)}
+ #introSign h2{font-size:clamp(32px,5dvh,44px)}
+ #introSign .introSub{font-size:16px}
+ #introHow{padding:12px 20px 4px}
+ .introRow{gap:13px;padding:10px 14px;margin:6px 0}
+ .introRow .ic{font-size:clamp(26px,4dvh,34px)}
+ .introRow b{font-size:18px}
+ .introRow p{font-size:clamp(13px,1.9dvh,15.5px);line-height:1.5}
+ #introTip{font-size:13.5px}
+ #startBtn{font-size:clamp(23px,3.6dvh,29px);padding:13px 60px}
+ /* 結算商店：格子更大、字更清楚（高度用 dvh 上限，矮視窗自動收） */
+ #grade{font-size:clamp(42px,7.5dvh,66px)!important}
+ .payLine{font-size:clamp(13.5px,2.1dvh,16.5px);line-height:1.55}
+ .payLine .big{font-size:clamp(22px,3.4dvh,30px)}
+ #debtBar{font-size:clamp(12px,1.9dvh,14.5px);line-height:1.5;padding:9px 12px;margin-top:9px}
+ #healBar{margin-top:9px;padding:9px 11px}
+ #healTitle{font-size:clamp(14px,2.2dvh,17px)}
+ #healTitle small{font-size:clamp(11px,1.6dvh,13px)}
+ #healItems{gap:8px;margin-top:8px}
+ .healItem{font-size:clamp(11.5px,1.8dvh,14px);padding:8px 4px;line-height:1.4}
+ .healItem .ic{font-size:clamp(20px,3.2dvh,27px)}
+ .healItem .healAmt,.healItem .price{font-size:clamp(12.5px,2dvh,15.5px)}
+ #shopBar{margin-top:9px;padding:8px 12px}
+ #shopBar .shopTitle{font-size:17px}
+ #shopBar .shopTitle small{font-size:12px}
+ #shopMoney{font-size:17px;padding:4px 14px}
+ #refreshBtn{font-size:15px;padding:6px 16px}
+ #refreshBtn small{font-size:11.5px}
+ .upgrades{gap:8px;margin-top:9px}
+ .upg{font-size:clamp(11.5px,1.8dvh,13.5px);line-height:1.4;padding:9px 6px}
+ .upg .ic{font-size:clamp(22px,3.6dvh,31px)}
+ .upg .rare{font-size:11px;padding:1px 9px}
+ .upg .price{font-size:clamp(13px,2.1dvh,16px)}
+ .smallBtn{font-size:18px;padding:9px 38px}
+ /* 桌面負債結算同樣寬鬆（寬版面換行少，不必手機式壓縮） */
+ #resultOv .card:has(#debtBar.on){padding:14px 18px}
+ #resultOv .card:has(#debtBar.on) #grade{font-size:clamp(34px,5.5dvh,50px)!important}
+ #resultOv .card:has(#debtBar.on) h2{font-size:23px}
+ #resultOv .card:has(#debtBar.on) .payLine{font-size:clamp(12.5px,1.9dvh,15px);line-height:1.45}
+ #resultOv .card:has(#debtBar.on) .payLine .big{font-size:clamp(19px,3dvh,26px)}
+ #resultOv .card:has(#debtBar.on) #debtBar{font-size:clamp(11.5px,1.7dvh,13.5px);line-height:1.45;padding:8px 11px;margin-top:7px}
+ #resultOv .card:has(#debtBar.on) #healBar{margin-top:7px;padding:8px 10px}
+ #resultOv .card:has(#debtBar.on) #healTitle{font-size:clamp(13px,2dvh,16px)}
+ #resultOv .card:has(#debtBar.on) .healItem{font-size:clamp(11px,1.7dvh,13px);padding:6px 4px;line-height:1.35}
+ #resultOv .card:has(#debtBar.on) .healItem .ic{font-size:clamp(18px,2.8dvh,24px)}
+ #resultOv .card:has(#debtBar.on) #shopBar{margin-top:7px;padding:7px 11px}
+ #resultOv .card:has(#debtBar.on) #shopBar .shopTitle{font-size:16px}
+ #resultOv .card:has(#debtBar.on) #shopBar .shopTitle small{display:block}
+ #resultOv .card:has(#debtBar.on) #shopMoney{font-size:16px}
+ #resultOv .card:has(#debtBar.on) #refreshBtn{font-size:14px}
+ #resultOv .card:has(#debtBar.on) .upgrades{margin-top:7px;gap:7px}
+ #resultOv .card:has(#debtBar.on) .upg{font-size:clamp(11px,1.7dvh,13px);line-height:1.35;padding:7px 5px}
+ #resultOv .card:has(#debtBar.on) .upg .ic{font-size:clamp(19px,3dvh,26px)}
+ #resultOv .card:has(#debtBar.on) .upg .desc{-webkit-line-clamp:2}
+ #resultOv .card:has(#debtBar.on) .upg .price{font-size:clamp(12.5px,2dvh,15px)}
+ #resultOv .card:has(#debtBar.on) #nextBtn{font-size:18px;padding:9px 38px}
+ /* 打烊與格鬥桌面放大 */
+ #titleBig{font-size:clamp(34px,6dvh,50px)}
+ #dayStats{font-size:clamp(14px,2.2dvh,17.5px);line-height:1.7;padding:12px 18px}
+ #dayMoney{font-size:18px;padding:5px 20px}
+ .choiceRow button{font-size:17px;padding:11px 22px}
+ #fightCard h2{font-size:23px}
+ #powerTag{font-size:13px}
+ .fighterHud .fname{font-size:15.5px}
+ .hpOuter{height:22px}
+ #fightClock{width:54px;height:54px;font-size:22px}
+ #arenaWrap{width:min(100%,calc((100dvh - 330px)*16/9))}
+ #fightLog{font-size:16px;min-height:25px}
+ .padCluster{grid-template-columns:repeat(3,64px);gap:7px}
+ .padCluster.atk{grid-template-columns:repeat(3,72px)}
+ .padBtn{height:clamp(48px,7dvh,62px);font-size:22px}
+ .padBtn small{font-size:11.5px}
+ .padBtn.skill{font-size:17px}
+ #keyHint{font-size:12.5px}
+}
+/* ===== 金錢顯示不裁切：數字再大也不溢出（招牌金額優先完整，店名可縮；各金額藥丸可換行） ===== */
+#sign>div:first-child{min-width:0;flex:0 1 auto}
+#sign h1{overflow:hidden;text-overflow:ellipsis}
+#hud{min-width:0;flex:0 1 auto}
+#hud .money{white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:right center}
+#shopMoney,#dayMoney{max-width:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#dayMoney{white-space:normal;text-align:center}
+#shopBar .shopTitle{min-width:0}
+.payLine,#debtBar,#dayStats,#toast{overflow-wrap:anywhere}
+.payLine .big{font-variant-numeric:tabular-nums}
+#jobTitle{overflow-wrap:anywhere}
+#jobTitle .price{white-space:nowrap;margin-left:8px;font-variant-numeric:tabular-nums}
+.upg .price,.healItem .price{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+@media (max-height:820px){
+ /* 矮螢幕招牌 HUD 橫排：金額太長時客人/星等換到第二行，金額本身永遠完整 */
+ #hud{flex-wrap:wrap;justify-content:flex-end;row-gap:1px}
+ #hud .money{flex:none}
+}
+/* ===== 結算文字不被購買表擋住：各區塊位置不變，文字區不被 flex 壓縮裁切，
+   購買區（回血/商店/六格）跟文字保持間距、層級在文字之下 ===== */
+#resultOv #resultBody,#resultOv #debtBar{flex:none;overflow:visible;position:relative;z-index:2}
+#resultOv #healBar,#resultOv #shopBar,#resultOv #upgrades{flex:none;position:relative;z-index:1}
+#resultOv #healBar{margin-top:7px}
+#resultOv #shopBar{margin-top:7px}
+#resultOv #upgrades{margin-top:7px}
+#dayStats{flex:none;overflow:visible;position:relative;z-index:2}
+#dayOv .shopCard{position:relative;z-index:1}
+@media (max-width:768px){
+ /* 手機結算高度預算：文字完整顯示的前提下，購買格與下一位仍一面看完 */
+ #resultOv .card{padding:9px 11px}
+ #resultOv #grade{font-size:clamp(30px,5.4dvh,44px)!important}
+ #resultOv .card h2{font-size:19px;margin:1px 0 3px;line-height:1.25}
+ #resultOv .payLine{font-size:clamp(11.5px,1.8dvh,13.5px);line-height:1.38}
+ #resultOv .payLine .big{font-size:clamp(17px,2.7dvh,22px)}
+ #resultOv #debtBar{margin-top:6px;padding:6px 8px;font-size:clamp(10.5px,1.6dvh,12px);line-height:1.35}
+ #resultOv #healBar{padding:6px 7px}
+ #resultOv #healTitle{font-size:clamp(12px,1.85dvh,14px);line-height:1.32}
+ #resultOv #healItems{margin-top:5px;gap:5px}
+ #resultOv .healItem{font-size:clamp(9.5px,1.45dvh,11px);line-height:1.28;padding:4px 2px}
+ #resultOv .healItem .ic{font-size:clamp(14px,2.2dvh,18px)}
+ #resultOv #shopBar{padding:5px 8px}
+ #resultOv .upgrades{gap:5px}
+ #resultOv .upg{font-size:clamp(9.5px,1.45dvh,11px);line-height:1.28;padding:4px 3px}
+ #resultOv .upg .ic{font-size:clamp(15px,2.4dvh,20px)}
+ #resultOv .upg .price{font-size:clamp(10.5px,1.65dvh,13px)}
+ #resultOv #upgrades{margin-bottom:8px}
+ /* 負債結算最擠：再收一級，文字仍完整、不被下面購買表蓋住 */
+ #resultOv .card:has(#debtBar.on){padding:8px 10px}
+ #resultOv .card:has(#debtBar.on) #grade{font-size:clamp(24px,4.2dvh,32px)!important}
+ #resultOv .card:has(#debtBar.on) h2{font-size:17px;margin:0 0 2px}
+ #resultOv .card:has(#debtBar.on) .payLine{font-size:clamp(11px,1.65dvh,12.5px);line-height:1.32}
+ #resultOv .card:has(#debtBar.on) .payLine .big{font-size:clamp(15px,2.3dvh,19px)}
+ #resultOv .card:has(#debtBar.on) #debtBar{margin-top:5px;padding:5px 7px;font-size:clamp(10px,1.5dvh,11.5px);line-height:1.32}
+ #resultOv .card:has(#debtBar.on) #healBar{margin-top:5px;padding:5px 6px}
+ #resultOv .card:has(#debtBar.on) #healTitle{font-size:12.5px}
+ #resultOv .card:has(#debtBar.on) .healItem{font-size:9.5px;line-height:1.22;padding:3px 2px}
+ #resultOv .card:has(#debtBar.on) .healItem .ic{font-size:13px}
+ #resultOv .card:has(#debtBar.on) #shopBar{margin-top:5px;padding:4px 7px}
+ #resultOv .card:has(#debtBar.on) #upgrades{margin-top:5px;gap:4px}
+ #resultOv .card:has(#debtBar.on) .upg{font-size:9.5px;line-height:1.22;padding:3px 2px}
+ #resultOv .card:has(#debtBar.on) .upg .ic{font-size:13px}
+ #resultOv .card:has(#debtBar.on) #nextBtn{font-size:15px;padding:6px 28px}
+}
+@media (max-width:768px) and (max-height:620px){
+ #resultOv .card{padding:7px 10px}
+ #resultOv #grade{font-size:26px!important}
+ #resultOv .card h2{font-size:16.5px}
+ #resultOv .payLine{font-size:11px;line-height:1.3}
+ #resultOv .payLine .big{font-size:15px}
+ #resultOv #debtBar{font-size:10px;line-height:1.28;padding:4px 7px}
+ #resultOv #healBar{margin-top:5px;padding:4px 6px}
+ #resultOv #healTitle{font-size:12px}
+ #resultOv #healTitle small{display:none}
+ #resultOv .healItem{font-size:9px;line-height:1.2;padding:3px 1px}
+ #resultOv .healItem .ic{font-size:12px}
+ #resultOv #shopBar{margin-top:5px;padding:4px 7px}
+ #resultOv #shopBar .shopTitle{font-size:13px}
+ #resultOv #shopBar .shopTitle small{display:none}
+ #resultOv #shopMoney{font-size:13px}
+ #resultOv #refreshBtn{font-size:12px;padding:3px 10px}
+ #resultOv #upgrades{margin-top:5px;gap:4px}
+ #resultOv .upg{font-size:9px;line-height:1.2;padding:3px 2px}
+ #resultOv .upg .ic{font-size:12px}
+ #resultOv .upg .desc{-webkit-line-clamp:1}
+ #resultOv .upg .price{font-size:11px}
+ #resultOv #nextBtn{font-size:15px;padding:6px 28px}
+}
+/* 極矮視窗保險：寧可卡片內捲，也不要文字被購買表蓋住或按鈕被裁掉 */
+@media (max-height:540px){
+ #resultOv .card,#dayOv .card{overflow-y:auto;justify-content:flex-start}
+ #resultOv #nextBtn{margin-top:8px}
+}
+/* 格鬥按鍵字母標示（位置不變，只加字母） */
+.padBtn small{white-space:nowrap}
+/* 討債扁完的繼續按鈕：停在格鬥畫面等玩家按，不自動跳；出現時操作鍵先收起，
+   按鈕完整可見、按得到（不被購買表/操作鍵擋住） */
+#fightContinueBtn{display:none;flex:none;align-self:center;margin:10px auto 4px;background:linear-gradient(#35c759,#0b6b4f);color:#fff;border:4px solid #fff;border-radius:99px;font-size:22px;font-weight:900;padding:13px 46px;box-shadow:0 5px 0 #000a;letter-spacing:2px;position:relative;z-index:5;min-height:56px}
+#fightContinueBtn.on{display:block;animation:pulse .55s infinite}
+#fightContinueBtn:active{transform:scale(.94)}
+#fightCard.awaitContinue #touchPad,#fightCard.awaitContinue #keyHint{display:none}
+@media (prefers-reduced-motion:reduce){#fightContinueBtn.on{animation:none}}
+#skillBtn small{font-size:9.5px;letter-spacing:-.3px}
+@media (min-width:769px){#skillBtn small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -236,6 +774,7 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
   </div>
   <div id="ticker"><span id="tickerTxt">即時快訊：格鬥機車行開門營業，修車兼格鬥，不爽直接開扁……</span></div>
   <div id="eventBar"><div id="eventTxt"></div></div>
+  <div id="debtModeBar" role="alert"></div>
 
   <div id="cust">
     <div id="faceWrap"><div id="face">😱</div><div id="moodBadge">🙂</div></div>
@@ -246,6 +785,8 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
     <div class="barRow">😤 耐心<div class="bar"><i id="patienceFill" style="width:100%"></i></div><b id="patienceNum"></b></div>
     <div class="barRow">💢 心情<div class="bar"><i id="moodFill" style="width:72%"></i></div><b id="moodNum"></b></div>
     <div class="barRow">😊 滿意<div class="bar"><i id="satFill" style="width:100%"></i></div><b id="satNum"></b></div>
+    <div class="barRow">❤️ 師傅<div class="bar"><i id="playerHpFill" style="width:100%"></i></div><b id="playerHpNum">150/150</b></div>
+    <div id="hpWarn"></div>
   </div>
 
   <div id="stage">
@@ -295,13 +836,37 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
   <button id="fightBtn">🔥 開扁</button>
 </div>
 
+<!-- 開場介紹：先介紹玩法，按開始遊戲才進第一位客人 -->
+<div id="introOv" class="on" role="dialog" aria-modal="true" aria-labelledby="introTitle"><div id="introCard">
+  <div id="introSign">
+    <div class="introFace">🥊🛵🔧</div>
+    <h2 id="introTitle">格鬥機車行</h2>
+    <div class="introSub">修車兼格鬥，不爽直接開扁</div>
+  </div>
+  <div id="introHow">
+    <div class="introRow"><span class="ic">🔧</span><div><b>修車賺錢</b><p>一天接 10 位客人：診斷、選規格、選工具點部位修，越快越準小費越多。</p></div></div>
+    <div class="introRow"><span class="ic">🤬</span><div><b>客人爆氣就開扁</b><p>修太慢或答錯，客人耐心心情一直掉，爆氣直接動手；你也能按「🔥 開扁」先下手。</p></div></div>
+    <div class="introRow"><span class="ic">❤️</span><div><b>血量不會自己恢復</b><p>被打的傷跨客人保留、不自己恢復。結算買藥水便當補血，沒錢只能賒一樣，買完賒帳關閉，打贏討債才能再賒。</p></div></div>
+    <div class="introRow"><span class="ic">🕶️</span><div><b>負債，討債集團上門</b><p>錢變負數，討債集團隨機 2 人以上上門，欠越多上限越高，隨時可能衝進來。</p></div></div>
+    <div class="introRow"><span class="ic">💀</span><div><b>死了就結束</b><p>血量歸零直接 Game Over，被討債打死也一樣，沒有復活，活著做完一天！</p></div></div>
+  </div>
+  <div id="introTip">💡 商店裝備買了立刻強化，買完看還剩多少錢。</div>
+  <button id="startBtn">▶ 開始遊戲</button>
+</div></div>
+
 <!-- 結算/下一位 -->
 <div class="overlay" id="resultOv"><div class="card">
   <div id="grade">S</div>
   <h2 id="resultTitle"></h2>
   <div class="payLine" id="resultBody"></div>
+  <div id="debtBar"></div>
+  <div id="healBar">
+    <div id="healTitle"></div>
+    <div id="healItems"></div>
+  </div>
   <div id="shopBar">
-    <div class="shopTitle">🛒 裝備商店<small>每次進貨都不一樣，買過的不會再出現</small></div>
+    <div class="shopTitle">🛒 裝備商店<small id="shopSub">買了立刻強化</small></div>
+    <div id="shopMoney">💰 $0</div>
     <button id="refreshBtn">🔄 刷新<small id="refreshCost"></small></button>
   </div>
   <div class="upgrades" id="upgrades"></div>
@@ -344,21 +909,24 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
     <div id="koDisp">K.O.!</div>
   </div>
   <div id="fightLog"></div>
+  <button id="fightContinueBtn">▶ 繼續修車</button>
   <div id="touchPad">
+    <!-- 方向鍵照鍵盤 WASD 十字配置：W 在上排中間，A S D 一排 -->
     <div class="padCluster">
-      <button class="padBtn" data-hold="left">◀</button>
-      <button class="padBtn" data-hold="crouch">⬇<small>蹲下</small></button>
-      <button class="padBtn" data-hold="right">▶</button>
       <span></span>
-      <button class="padBtn" data-tap="jump">⬆<small>跳躍</small></button>
+      <button class="padBtn" data-tap="jump" aria-label="W 跳躍">⬆<small>W 跳躍</small></button>
       <span></span>
+      <button class="padBtn" data-hold="left" aria-label="A 左">◀<small>A 左</small></button>
+      <button class="padBtn" data-hold="crouch" aria-label="S 蹲下">⬇<small>S 蹲下</small></button>
+      <button class="padBtn" data-hold="right" aria-label="D 右">▶<small>D 右</small></button>
     </div>
+    <!-- 攻擊鍵位置維持原樣，只標上對應鍵盤字母 -->
     <div class="padCluster atk">
-      <button class="padBtn" data-tap="light">👊<small>輕拳</small></button>
-      <button class="padBtn" data-tap="kick">🦶<small>踢擊</small></button>
-      <button class="padBtn" data-tap="heavy">💥<small>重拳</small></button>
-      <button class="padBtn" data-hold="block">🛡️<small>格擋</small></button>
-      <button class="padBtn skill" id="skillBtn" data-tap="skill">✨<small id="skillName">技能</small></button>
+      <button class="padBtn" data-tap="light" aria-label="J 輕拳">👊<small>J 輕拳</small></button>
+      <button class="padBtn" data-tap="kick" aria-label="L 踢擊">🦶<small>L 踢擊</small></button>
+      <button class="padBtn" data-tap="heavy" aria-label="K 重拳">💥<small>K 重拳</small></button>
+      <button class="padBtn" data-hold="block" aria-label="U 格擋">🛡️<small>U 格擋</small></button>
+      <button class="padBtn skill" id="skillBtn" data-tap="skill" aria-label="I 技能">✨<small>I <span id="skillName">技能</span></small></button>
       <span></span>
     </div>
   </div>
@@ -367,15 +935,26 @@ button{font-family:inherit;cursor:pointer;min-height:36px}
 
 <!-- 一日結算 -->
 <div class="overlay" id="dayOv"><div class="card">
-  <div style="font-size:20px;font-weight:900">🌙 打烊啦！今日稱號</div>
+  <div style="font-size:20px;font-weight:900" id="dayHead">🌙 打烊啦！今日稱號</div>
   <div id="titleBig"></div>
   <div id="dayStats"></div>
-  <a class="shopCard dayShop" id="shopCard2" target="_blank" rel="noopener" title="長按複製連結"></a>
+  <div><span id="dayMoney">💰 目前金錢 $0</span></div>
+  <a class="upg r-common shopCard dayShop" id="shopCard2" target="_blank" rel="noopener"></a>
   <div class="choiceRow">
     <button id="copyBtn">📋 複製戰績</button>
-    <button id="againBtn" class="red">🔁 再玩一天</button>
+    <button id="againBtn" class="red">🔁 再玩一次</button>
   </div>
   <div id="copyOk" style="font-weight:800;color:#0b6b4f;margin-top:8px"></div>
+</div></div>
+
+<!-- 討債集團登場：一負債（或結算仍欠錢）大哥+小弟直接衝進店裡，客人跟這場無關 -->
+<div id="gangOv" role="alertdialog" aria-modal="true" aria-labelledby="gangTitle"><div id="gangCard">
+  <div id="gangKick">💥 砰！店門被踹開了！</div>
+  <h2 id="gangTitle">🕶️ 討債集團衝進來了！</h2>
+  <div id="gangRow"></div>
+  <div id="gangLine"></div>
+  <div id="gangSub"></div>
+  <button id="gangFightBtn">🔥 迎戰討債集團</button>
 </div></div>
 
 <div id="toast"></div>
@@ -464,7 +1043,8 @@ var CUSTOMERS=[
  {name:"玉蘭",face:"💐",tag:"花店老闆娘",w:1,patience:.95,tip:1.15,haggle:.94,pref:["fronttire","brake"],lines:["我要送花去婚禮現場，車不能出包","前輪滑滑的，載花我騎得心驚膽跳","修好送你一束花啦"],nag:"婚禮要開始了啦",thanks:"花給你，祝你生意興隆"},
  {name:"小豪",face:"🧢",tag:"剛考到駕照",w:1,patience:.85,tip:.75,haggle:.9,pref:["oil","gear"],lines:["師傅，我剛牽車，什麼都不懂","我媽說修車要找老實的店家","那個……機油是什麼顏色的啊"],nag:"我媽在等我回家吃飯",thanks:"謝謝師傅，我學到很多"}
 ];
-var WRONG_LINES=["阿師傅你行不行啊？","欸欸欸，那個不是這樣用的吧？","我趕上班捏，不要亂修啦","這要多少錢先講好喔，不要亂加","師傅你是不是學徒啊？","我的車不會被你修壞吧……","欸那個螺絲不是這樣轉的吧！","我上網查過了，不是這樣修的捏","師傅你手在抖喔？不要嚇我","這零件裝錯要賠我喔，先講好","我朋友說你技術很好，不要讓我失望捏","啊你確定嗎？我看隔壁都不是這樣用的"];
+/* 選錯不講明：客人只露出不耐煩，不說錯在哪、也不給正確答案，耐心/心情默默被扣 */
+var WRONG_LINES=["師傅，還要等多久啊……","嗯……（客人一直看手錶）","我趕時間捏，拜託快一點啦","（客人嘆了一口氣）","啊是好了沒啦……","我等到快睡著了捏","（客人在旁邊一直抖腳）","師傅，好了要跟我說喔……"];
 var COLORS=["#e23b3b","#2b7de2","#35b558","#f5a623","#9b59d0","#12a594","#ef6aa5","#5b636b"];
 
 /* 台灣時事事件 */
@@ -600,52 +1180,52 @@ var MID_EVENTS=[
  {t:"🔋 客人手機沒電，借你充電線後心情大好",fx:function(){G.sat=clamp(G.sat+8,0,100);addPatience(4);addMood(9,true);say("謝啦師傅，手機沒電我會死掉")}}
 ];
 var SHOP=[
- {n:"降噪耳機",i:"🎧",price:"$584",pts:"✓ 降噪有感，吵雜環境也聽得清楚<br>✓ 通勤、跑外送、等修車都好用",u:"https://s.shopee.tw/6AnamXfuj1",scenes:[
+ {n:"降噪耳機",i:"🎧",price:"$584",cost:584,id:"earphone",r:"epic",eff:"🎧 專注模式：客人心情下降 -50%，再吵也不怕",pts:"✓ 降噪有感，吵雜環境也聽得清楚<br>✓ 通勤、跑外送、等修車都好用",u:"https://s.shopee.tw/6AnamXfuj1",scenes:[
    "{name}等修車滑到這個耳機：「降噪也太強了吧，引擎聲直接消失」",
    "師傅修車吵整天，下班只想戴耳機安靜一下",
    "{name}：「隔壁客人講電話超大聲，我需要降噪耳機救我」",
    "等修車滑手機聽不到影片？這副耳機就是為這種時候存在的"]},
- {n:"行動電源",i:"🔋",price:"$749",pts:"✓ 手機沒電的救星，出門必備<br>✓ 車沒電找師傅，手機沒電靠它",u:"https://s.shopee.tw/7Ag7yVrR8T",scenes:[
+ {n:"行動電源",i:"🔋",price:"$749",cost:749,id:"powerbank",r:"epic",eff:"⚡ 格鬥能量回復 +80%，大招更快集滿",pts:"✓ 手機沒電的救星，出門必備<br>✓ 車沒電找師傅，手機沒電靠它",u:"https://s.shopee.tw/7Ag7yVrR8T",scenes:[
    "{name}手機剩 3%，一直問師傅有沒有充電線",
    "車沒電可以牽來修，手機沒電連叫車都叫不了",
    "{name}：「我外送接單全靠手機，沒電等於沒收入捏」",
    "出門前檢查三件事：鑰匙、錢包、行動電源"]},
- {n:"護眼檯燈",i:"💡",price:"$199",pts:"✓ 護眼照明，看零件不吃力<br>✓ 書桌、工作台、床頭都適用",u:"https://s.shopee.tw/907m9v4tM7",scenes:[
+ {n:"護眼檯燈",i:"💡",price:"$199",cost:199,id:"lamp",r:"rare",eff:"💡 看零件超清楚：失誤幾乎不扣耐心",pts:"✓ 護眼照明，看零件不吃力<br>✓ 書桌、工作台、床頭都適用",u:"https://s.shopee.tw/907m9v4tM7",scenes:[
    "師傅熬夜趕工修車，眼睛快瞎了也要顧好",
    "零件那麼小，燈不夠亮根本看不清楚",
    "{name}：「我回家還要趕報告，檯燈太暗眼睛超酸」",
    "不到兩百塊的護眼檯燈，師傅看了都心動"]},
- {n:"衛生紙",i:"🧻",price:"整串超划算",pts:"✓ 居家必囤，擦手擦汗都靠它<br>✓ 一次買齊，不怕用到一半沒紙",u:"https://s.shopee.tw/2VuIPOHR9O",scenes:[
+ {n:"衛生紙",i:"🧻",price:"$299 整串超划算",cost:299,id:"tissue",r:"rare",eff:"🧻 店面整潔：每位客人耐心 +30%",pts:"✓ 居家必囤，擦手擦汗都靠它<br>✓ 一次買齊，不怕用到一半沒紙",u:"https://s.shopee.tw/2VuIPOHR9O",scenes:[
    "師傅雙手全是機油，{name}默默遞上衛生紙",
    "修車最怕什麼？手黑黑找不到衛生紙",
    "{name}：「家裡衛生紙又沒了，每次都忘記買」",
    "整串買回家囤著，用到天荒地老也不怕"]},
- {n:"洗衣精",i:"🧴",price:"$20",pts:"✓ 去味潔淨，工作服洗完再戰<br>✓ 全家衣服一起洗，省時省力",u:"https://s.shopee.tw/9pgt9UMuVN",scenes:[
+ {n:"洗衣精",i:"🧴",price:"$20",cost:20,id:"detergent",r:"epic",eff:"✨ 師傅帥氣度爆表：小費 +40%",pts:"✓ 去味潔淨，工作服洗完再戰<br>✓ 全家衣服一起洗，省時省力",u:"https://s.shopee.tw/9pgt9UMuVN",scenes:[
    "工作服機油味洗不掉，師傅回家被嫌棄",
    "{name}：「你身上都是機油味啦，洗衣精要用好一點的」",
    "二十塊起的洗衣精，師傅算完帳直接下單",
    "衣服洗得香香的，明天修車心情都變好"]},
- {n:"泡麵整箱",i:"🍜",price:"$205",pts:"✓ 深夜救星，熱水沖下去就開吃<br>✓ 囤一箱在家，不怕半夜肚子餓",u:"https://s.shopee.tw/907p59OvuV",scenes:[
+ {n:"泡麵整箱",i:"🍜",price:"$205",cost:205,id:"noodles",r:"rare",heal:80,eff:"🍜 吃飽再戰：立刻回復師傅血量 +80",pts:"✓ 深夜救星，熱水沖下去就開吃<br>✓ 囤一箱在家，不怕半夜肚子餓",u:"https://s.shopee.tw/907p59OvuV",scenes:[
    "忙到沒空吃飯，師傅深夜靠泡麵續命",
    "{name}：「等修車等到餓了，好想吃泡麵」",
    "整箱兩百出頭，深夜肚子餓不用出門買",
    "颱風天、熬夜、趕工，家裡有泡麵就是安心"]},
- {n:"運動水壺",i:"🚰",price:"$249",pts:"✓ 大容量補水，流汗也不怕渴<br>✓ 運動、外送、修車都好帶",u:"https://s.shopee.tw/3LTSHjSYg3",scenes:[
+ {n:"運動水壺",i:"🚰",price:"$249",cost:249,id:"bottle",r:"rare",heal:40,eff:"🚰 補水續命：立刻回復師傅血量 +40",pts:"✓ 大容量補水，流汗也不怕渴<br>✓ 運動、外送、修車都好帶",u:"https://s.shopee.tw/3LTSHjSYg3",scenes:[
    "師傅修車修到滿身汗，抓起水壺就灌一大口",
    "{name}：「我外送跑整天，沒帶水壺真的會渴死」",
    "等修車等到口渴，{name}後悔沒帶水出門",
    "兩百多塊的水壺，天天帶著喝水超划算"]},
- {n:"電競滑鼠",i:"🖱️",price:"特價中",pts:"✓ 握感順手，瞄準不手抖<br>✓ 打電動、剪片、辦公都好用",u:"https://s.shopee.tw/7VJ1IU9add",scenes:[
+ {n:"電競滑鼠",i:"🖱️",price:"$399",cost:399,id:"mouse",r:"epic",eff:"🖱️ 手速拉滿：格鬥攻擊速度 +30%",pts:"✓ 握感順手，瞄準不手抖<br>✓ 打電動、剪片、辦公都好用",u:"https://s.shopee.tw/7VJ1IU9add",scenes:[
    "師傅白天修車，晚上回家打電動就靠這支滑鼠carry全場",
    "{name}等修車邊打手遊：「回家還是要用滑鼠玩才爽啦」",
    "滑鼠卡卡的，排位一直輸，師傅決定換一支新的",
    "修車要工具順手，打電動也要滑鼠順手"]},
- {n:"機械鍵盤",i:"⌨️",price:"特價中",pts:"✓ 打字手感紮實，回彈俐落<br>✓ 打電動、打報告、聊天都過癮",u:"https://s.shopee.tw/5LEWic7NbG",scenes:[
+ {n:"機械鍵盤",i:"⌨️",price:"$699",cost:699,id:"keyboard",r:"epic",eff:"⌨️ 連擊獎勵翻倍：連擊小費與格鬥集氣 ×2",pts:"✓ 打字手感紮實，回彈俐落<br>✓ 打電動、打報告、聊天都過癮",u:"https://s.shopee.tw/5LEWic7NbG",scenes:[
    "師傅下班回家，機械鍵盤敲下去，整天的疲勞都沒了",
    "{name}：「我鍵盤按鍵都快掉了，打遊戲一直漏按」",
    "敲鍵盤的聲音跟修車一樣療癒，師傅越敲越上癮",
    "打電動連招放不出來？可能是鍵盤該換了"]},
- {n:"機車雨衣",i:"🌧️",price:"特價中",pts:"✓ 下雨天騎車不怕淋成落湯雞<br>✓ 收納方便，放車廂隨時備用",u:"https://s.shopee.tw/8AYi5rv6fP",scenes:[
+ {n:"機車雨衣",i:"🌧️",price:"$379",cost:379,id:"raincoat",r:"epic",eff:"🌧️ 雨天事件完全免疫，客人耐心再 +20%",pts:"✓ 下雨天騎車不怕淋成落湯雞<br>✓ 收納方便，放車廂隨時備用",u:"https://s.shopee.tw/8AYi5rv6fP",scenes:[
    "外面下大雨，{name}全身濕透衝進店裡：「早知道就買雨衣了」",
    "梅雨季騎車沒雨衣，褲管濕到膝蓋是日常",
    "{name}：「雨衣放車廂，下雨天才不會狼狽啦」",
@@ -678,6 +1258,13 @@ var UPGRADES=[
  {id:"neon",n:"霓虹招牌",i:"🌟",cost:2500,r:"legend",d:"整條街最亮，小費 +25%"},
  {id:"apprentice",n:"學徒阿弟",i:"🧑‍🔧",cost:3000,r:"legend",d:"失誤不扣耐心，客人心情少扣"}
 ];
+/* 回血道具：被打掉的血不會自己恢復，只能在結算商店花錢買，買了立刻回 */
+var HEAL_ITEMS=[
+ {id:"patch",n:"藥局貼布",i:"🩹",cost:100,heal:25,d:"貼一貼，忍一下就過了"},
+ {id:"whisbih",n:"檳榔攤維士比",i:"🍾",cost:180,heal:50,d:"阿伯的續命水，喝了再戰"},
+ {id:"energy",n:"能量飲料",i:"🥫",cost:300,heal:90,d:"一罐下去，拳頭又有力了"},
+ {id:"bento",n:"雞腿便當",i:"🍗",cost:480,heal:999,d:"吃飽喝足，血量直接回滿"}
+];
 var CHALLENGES=[
  {id:"oil3",n:"今天修滿 3 台換機油",goal:3,bonus:900},
  {id:"serve8",n:"今天成功修好 8 位客人",goal:8,bonus:1200},
@@ -690,13 +1277,223 @@ var CHALLENGES=[
 var G=null;
 function freshState(){
  return{wallet:0,dayIncome:0,custIdx:0,served:0,lost:0,sCount:0,combo:0,maxCombo:0,
-  rep:3,fights:0,fightWins:0,shopIdx:0,upgrades:{},ach:{},shopOffer:[],shopOrder:[],refreshCount:0,cleanStreak:0,oilCount:0,cleanCount:0,
+  rep:3,playerHp:150,fights:0,fightWins:0,shopIdx:0,upgrades:{},shopOwned:{},debtRepaid:0,debtInterest:0,debtPeak:0,debtModeOn:false,debtTierSeen:0,debtCallIn:999,creditQuota:0,creditQuotaMax:0,creditUsed:false,debtGangPending:false,debtGangForce:false,debtGangReason:"",debtGangShowing:false,debtGrace:false,debtFightFromSettle:false,gangCount:0,gangAmbushAt:0,gangDeferred:false,gangDeferIn:0,gangJustFought:false,deathCause:null,gameOver:false,earlyClose:false,ach:{},shopOffer:[],shopOrder:[],refreshCount:0,cleanStreak:0,oilCount:0,cleanCount:0,
   challenge:pick(CHALLENGES),challengeDone:false,phase:"repair",timer:null,
   cust:null,jobs:[],jobIdx:0,stepIdx:0,stepsList:[],selTool:null,stage:"diagnose",quizOpts:[],quizWrong:[],quizErrors:0,patience:60,patienceMax:60,sat:100,
   errors:0,tipBonus:0,event:null,midCount:0,nagged:false,pendingPay:null,first:true,
   demand:null,demandLeft:0,demandMax:9,nextDemandIn:14,usedDemands:[],usedHarsh:[],mood:72,moodSayCd:0,happyCount:0,
   rageCount:0,errorsSinceRage:0,rageCalmed:false,rageReason:null,nearRage:false,lowWarned:false};
 }
+/* 師傅血量跨客人、跨格鬥保留：打輸/打贏剩多少就是多少，不會自動恢復 */
+function playerMaxHp(){return 150+(G&&G.upgrades.sandbag?40:0)}
+function playerHpNow(){if(!G)return 150;G.playerHp=clamp(Math.round(G.playerHp==null?playerMaxHp():G.playerHp),0,playerMaxHp());return G.playerHp}
+function playerHpRatio(){return playerHpNow()/playerMaxHp()}
+/* 商品道具：買了真的強化（永久道具買過不再出現；泡麵/水壺是回血消耗品，可再買） */
+function hasShop(id){return !!(G&&G.shopOwned&&G.shopOwned[id])}
+function shopEnMul(){return hasShop("powerbank")?1.8:1}
+/* ----- 負債/討債集團：金錢一變負，討債集團直接跳出來 -----
+   不是客人開討債模式、也不是只有紅框：大哥+小弟是另外一群人，
+   一負債就踹門衝進店裡登場開扁；客人照常修車/開扁，跟討債完全無關
+   （討債的人不會亂入客人場）。欠越多來的人越多、戰力越強，還清才走。
+   回血道具沒錢也能賒帳（價格記入負債）；裝備賒帳要有額度。
+   打贏討債集團額度重置，可再欠債一次繼續修車（寬限期到下次結算），
+   修完結算仍負債，討債集團就再跳出來，直到還清或血量歸零 Game Over。 */
+function debtNow(){return Math.max(0,-G.wallet)}
+function debtTier(){var d=debtNow();return d<=0?0:d<1000?1:d<3000?2:d<6000?3:4}
+function debtTierName(t){return["","討債小弟在門口盯著","討債集團上門討債","討債大哥親自出馬","地下錢莊全員出動"][t||debtTier()]}
+/* 討債集團陣容：每次出現隨機 2 人以上，欠越多上限越高（Lv1:2~3、Lv2:2~4、Lv3:3~5、Lv4:3~6），
+   登場演出與格鬥共用同一份名單；人數在排程登場時重擲，出現前不固定 */
+function gangMinCount(){return[0,2,2,3,3][debtTier()]}
+function gangMaxCount(){return[0,3,4,5,6][debtTier()]}
+function gangRangeLabel(){return gangMinCount()+"~"+gangMaxCount()+" 人隨機"}
+function rollGangCount(){
+ if(debtNow()<=0){G.gangCount=0;return 0}
+ var lo=gangMinCount(),hi=gangMaxCount();
+ G.gangCount=lo+Math.floor(Math.random()*(hi-lo+1));
+ return G.gangCount;
+}
+function gangCountNow(){
+ if(debtNow()<=0)return 0;
+ if(!G.gangCount||G.gangCount<gangMinCount()||G.gangCount>gangMaxCount())rollGangCount();
+ return G.gangCount;
+}
+function gangRoster(){
+ var t=debtTier();
+ var boss=["","討債打手","討債大哥","討債大哥","地下錢莊大哥"][t]||"討債大哥";
+ var mates=[{name:"討債小弟",face:"😎"},{name:"討債打手",face:"🕶️"},{name:"金牌打手",face:"🤬"},{name:"討債阿強",face:"🥷"},{name:"討債阿虎",face:"🐯"}];
+ var roster=[{name:boss,face:"🕶️",boss:true}];
+ for(var i=0;i<collectorJoinCount();i++)roster.push({name:mates[i].name,face:mates[i].face,boss:false});
+ return roster;
+}
+function collectorJoinCount(){return Math.max(0,gangCountNow()-1)}
+function collectorScale(){return[0,.62,.75,.9,1.05][debtTier()]} /* 小弟戰力，欠越多越強 */
+function debtInterestAmount(){var t=debtTier();if(!t)return 0;return Math.min([0,400,550,750,1000][t],Math.max(50,Math.round(debtNow()*[0,.08,.1,.12,.15][t]/10)*10))}
+function debtCallGap(){return rnd([0,20,15,10,7][debtTier()],[0,28,21,15,11][debtTier()])}
+function creditBorrowed(cost){return Math.max(0,cost-Math.max(0,G.wallet))}
+/* 賒帳一次只能買一樣（藥水或裝備共用一次機會）：買完賒帳關閉，
+   直到打贏討債集團重置額度，才能再賒一樣 */
+function creditOpen(){return !G.creditUsed}
+function canCreditUpgrade(cost){return creditOpen()&&G.wallet<cost&&(G.creditQuota||0)>0&&creditBorrowed(cost)<=(G.creditQuota||0)}
+function useCredit(cost){G.creditUsed=true;G.creditQuota=Math.max(0,(G.creditQuota||0)-creditBorrowed(cost))}
+function resetCreditQuota(){var amt=1000+debtTier()*500;G.creditQuota=amt;G.creditQuotaMax=amt;G.creditUsed=false;return amt}
+function debtProgress(){var d=debtNow(),r=G.debtRepaid||0;return (r+d)>0?Math.round(r/(r+d)*100):100}
+function updateDebtPeak(){G.debtPeak=Math.max(G.debtPeak||0,debtNow())}
+function syncDebtMode(){
+ if(!G)return;
+ var d=debtNow(),tier=debtTier(),on=d>0;
+ document.body.classList.toggle("debtMode",on);
+ var app=$("app");if(app)app.classList.toggle("debtMode",on);
+ var bar=$("debtModeBar");
+ if(bar){
+   bar.className=on?"on":"";
+   bar.innerHTML=on?"🕶️ 討債集團 Lv."+tier+"・"+debtTierName(tier)+"　🔴 負債 $"+d.toLocaleString()
+     +"<small>客人照常修車；討債集團 "+gangRangeLabel()+"（戰力 ×"+collectorScale().toFixed(2)+"），結算後／修車中途／打架時都可能突然衝進來・打贏額度重置・還清才走</small>":"";
+ }
+ if(on&&!G.debtModeOn){
+   /* 一負債討債模式直接開啟，但集團人數與出現時機隨機：
+      可能馬上踹門、修車修到一半、結算後，或打架打到一半亂入（寬限期內先不來） */
+   G.debtModeOn=true;G.debtTierSeen=tier;G.debtCallIn=Math.min(G.debtCallIn||999,rnd(6,10));
+   if(!G.debtGrace)
+     scheduleRandomGang(G.phase==="settle"?"credit":G.phase==="fight"?"fine":"door");
+ }else if(on&&tier>(G.debtTierSeen||0)){
+   G.debtTierSeen=tier;
+   if(!G.debtGangPending&&!G.debtGangShowing&&G.phase!=="fight")
+     showToast("🕶️🔴 負債加深到 $"+d.toLocaleString()+"！<br>"+debtTierName(tier)+"，討債集團下次來 "+gangRangeLabel()+"、戰力更強，什麼時候來沒人知道！",3200);
+   sfx("bad");
+ }else if(!on&&G.debtModeOn){
+   G.debtModeOn=false;G.debtTierSeen=0;G.debtCallIn=999;
+   G.debtGangPending=false;G.debtGangForce=false;G.gangCount=0;G.gangAmbushAt=0;G.gangDeferred=false;
+   clearTimeout(G.debtGangTimer);
+   if(typeof F!=="undefined"&&F&&!F.over){F.collectorQueue=0;F.collectorAt=0;}
+   if(G.phase!=="fight"){
+     showToast("🎉 負債還清！<br>討債集團撤退，店裡恢復和平",3200);
+     sfx("coin");
+   }
+ }
+}
+/* 討債集團登場排程：人數與時機都隨機，不固定模式。
+   可能結算後踹門、修車中途衝進來，或打架打到一半整團亂入；
+   排程未到之前玩家照常修車/結算/開扁，到了就直接出現 */
+function gangImminent(){
+ return !!G&&(G.debtGangShowing||(G.debtGangPending&&G.gangAmbushAt&&G.gangAmbushAt-Date.now()<3500));
+}
+function scheduleRandomGang(reason){
+ /* 隨機時機：三成馬上來、四成修到一半來、三成拖一陣子才來；打架中多半這場就亂入 */
+ var r=Math.random(),delay;
+ if(G.phase==="fight")delay=r<.7?rnd(1500,7000):rnd(8000,16000);
+ else if(r<.3)delay=rnd(700,2500);
+ else if(r<.7)delay=rnd(4000,10000);
+ else delay=rnd(12000,24000);
+ return requestDebtGang(reason,false,Math.round(delay));
+}
+function requestDebtGang(reason,force,delay){
+ if(!G||debtNow()<=0||G.gameOver||G.debtGangShowing)return false;
+ if(G.debtGrace&&!force)return false;
+ rollGangCount(); /* 每次出現重新擲人數，2 人以上、欠越多上限越高 */
+ G.debtGangPending=true;
+ if(force)G.debtGangForce=true;
+ if(reason)G.debtGangReason=reason;
+ if(delay==null)delay=650;
+ G.gangAmbushAt=Date.now()+delay;
+ clearTimeout(G.debtGangTimer);
+ G.debtGangTimer=setTimeout(launchDebtGang,delay);
+ return true;
+}
+function intrudeCollectors(){
+ /* 格鬥亂入：整團討債集團衝進正在打的場子，專打師傅，人數就是這次擲到的 */
+ if(!F||F.over||F.mode==="debt"||F.collectorQueue>0)return false;
+ var roster=gangRoster();
+ F.collectorRoster=roster.slice();
+ F.collectorQueue=roster.length;
+ F.collectorSpawned=0;
+ F.collectorAt=F.t+rnd(.8,2.2);
+ F.collectorIntruded=true;
+ banner("🕶️ 討債集團亂入！");
+ fightLog("🕶️ 砰！討債集團隨機 "+roster.length+" 人踹門衝進亂鬥，專打師傅討債！負債 $"+debtNow().toLocaleString()+"，被打死直接 Game Over！");
+ sfx("bad");
+ return true;
+}
+function launchDebtGang(){
+ if(!G||!G.debtGangPending||G.debtGangShowing)return;
+ if(debtNow()<=0||G.gameOver){G.debtGangPending=false;G.debtGangForce=false;G.gangAmbushAt=0;return;}
+ if(G.debtGrace&&!G.debtGangForce){G.debtGangPending=false;G.gangAmbushAt=0;return;}
+ if(G.phase==="fight"&&typeof F!=="undefined"&&F&&!F.over){
+   /* 時機到了正在打架：不另外開場，整團直接亂入這場 */
+   G.debtGangPending=false;G.debtGangForce=false;G.gangAmbushAt=0;G.gangDeferred=false;
+   if(intrudeCollectors())return;
+   G.debtGangPending=true;G.gangAmbushAt=Date.now()+1500;
+   clearTimeout(G.debtGangTimer);G.debtGangTimer=setTimeout(launchDebtGang,1500);return;
+ }
+ if(G.phase!=="repair"&&G.phase!=="settle"){
+   clearTimeout(G.debtGangTimer);G.debtGangTimer=setTimeout(launchDebtGang,1200);return;
+ }
+ if(G.demand){clearTimeout(G.debtGangTimer);G.debtGangTimer=setTimeout(launchDebtGang,900);return;}
+ G.debtGangPending=false;G.debtGangForce=false;G.gangAmbushAt=0;G.gangDeferred=false;G.debtGangShowing=true;
+ G.debtFightFromSettle=G.phase==="settle";
+ stopTimer();
+ showGangEntrance(G.debtGangReason||"door");
+}
+function showGangEntrance(reason){
+ var roster=gangRoster(),tier=debtTier(),d=debtNow();
+ /* 大哥站中間，小弟分列兩旁踹門進場 */
+ var visual=roster.slice(1),mid=Math.ceil(visual.length/2);
+ visual.splice(mid,0,roster[0]);
+ /* 人越多站越擠：整排等比縮小，6 個人也一面站得下 */
+ $("gangRow").style.setProperty("--gscale",roster.length<=3?1:roster.length===4?.8:roster.length===5?.68:.58);
+ $("gangRow").innerHTML=visual.map(function(m,i){
+   return '<div class="gangMember'+(m.boss?" boss":"")+'" style="animation-delay:'+(i*.14)+'s">'
+     +'<span class="gFace">'+m.face+'</span><span class="gBody">'+(m.boss?"🧥":"👕")+'</span>'
+     +'<span class="gName">'+(m.boss?"👑 ":"")+m.name+"</span></div>";
+ }).join("");
+ var lines={
+  credit:"「師傅！沒錢還敢賒帳買東西？欠 $"+d.toLocaleString()+"，現在就還錢，不然開扁！」",
+  settle:"「修完車想跑？欠 $"+d.toLocaleString()+"，今天不還錢，討債集團就把店拆了！」",
+  fine:"「聽說你又欠錢了？欠 $"+d.toLocaleString()+"，討債集團全員到齊，給我出來！」",
+  door:"「師傅，欠 $"+d.toLocaleString()+" 躲什麼躲！討債集團全員到齊，還錢！」"
+ };
+ $("gangLine").textContent=lines[reason]||lines.door;
+ $("gangSub").innerHTML="🕶️ 討債集團 Lv."+tier+"・"+debtTierName(tier)+"，這次隨機來了 "+roster.length+" 人（"+gangRangeLabel()+"，欠越多上限越高）"
+   +(G.phase==="repair"?"<br>客人嚇到閃到牆邊看戲——這場跟客人無關，討債集團直衝師傅！":"<br>客人已經走了，這是討債集團另外找上門！")
+   +"<br>打贏負債只減 $100（不會歸零）＋賒帳額度重置可再賒一樣，繼續修車還錢；被打死直接 Game Over";
+ $("gangFightBtn").textContent="🔥 迎戰討債集團（"+roster.length+" 人）";
+ var t=$("toast");t.classList.remove("on");clearTimeout(toastTimer);
+ $("gangOv").classList.add("on");
+ sfx("bad");setTimeout(function(){sfx("crit")},220);
+ if(interacted&&navigator.vibrate)try{navigator.vibrate([90,50,90,50,140])}catch(e){}
+ clearTimeout(G.gangAutoTimer);
+ G.gangAutoTimer=setTimeout(startDebtGangFight,2800);
+ try{$("gangFightBtn").focus({preventScroll:true})}catch(e){}
+}
+function startDebtGangFight(){
+ if(!G||!G.debtGangShowing)return;
+ G.debtGangShowing=false;
+ clearTimeout(G.gangAutoTimer);
+ $("gangOv").classList.remove("on");
+ if(debtNow()<=0||G.gameOver){
+   if(G.phase==="repair")startTimer();
+   if(G.phase==="settle"){var nb=$("nextBtn");nb.disabled=false;nb.textContent="下一位 ➜";}
+   return;
+ }
+ startFight("debt");
+}
+$("gangFightBtn").onclick=startDebtGangFight;
+function debtCall(){
+ if(debtNow()<=0||G.phase!=="repair")return;
+ var lines=[
+  "📞 地下錢莊來電：「師傅，負債 $"+debtNow().toLocaleString()+"，討債集團隨機人數，結算後、修車中途、打架時都可能衝進去開扁！」",
+  "🕶️ 討債小弟站門口：「欠的 $"+debtNow().toLocaleString()+" 什麼時候還？我們的人隨時會到，來幾個你猜！」",
+  "📞 討債電話：「不要躲！負債 $"+debtNow().toLocaleString()+"，利息照算，還清我們才走！」",
+  "🕶️ 門口有人喊：「師傅！"+debtTierName()+"，還欠 $"+debtNow().toLocaleString()+" 討債集團隨時衝進來，來幾個沒人知道！」"];
+ showToast(pick(lines),3200);sfx("bad");
+}
+function addMoney(amount){
+ var before=G.wallet;G.wallet+=amount;
+ var repaid=0;
+ if(amount>0&&before<0){repaid=Math.min(amount,-before);G.debtRepaid=(G.debtRepaid||0)+repaid;}
+ updateDebtPeak();syncDebtMode();
+ return repaid;
+}
+function moneyLabel(){return G.wallet<0?"🔴 負債 -$"+debtNow().toLocaleString():"💰 $"+G.wallet.toLocaleString()}
 var toastTimer=null;
 function showToast(html,ms){
  var t=$("toast");t.innerHTML=html;t.classList.add("on");
@@ -793,6 +1590,7 @@ function moodDrainMul(){return G.mood>=80?.78:G.mood>=60?.92:G.mood>=40?1.1:G.mo
 function addMood(delta,quiet){
  if(!G)return;
  if(delta<0&&G.upgrades.ac)delta*=.55;
+ if(delta<0&&hasShop("earphone"))delta*=.5; /* 降噪耳機專注模式 */
  var before=moodTierOf(G.mood);
  G.mood=clamp(G.mood+delta,G.first?6:0,100);
  var after=moodTierOf(G.mood);
@@ -815,6 +1613,17 @@ function weightedCust(){
  var pool=[];CUSTOMERS.forEach(function(c){for(var i=0;i<c.w;i++)pool.push(c)});
  return pick(pool);
 }
+function debtCustomerEvent(){
+ if(debtNow()<=0)return;
+ var interest=debtInterestAmount();
+ G.wallet-=interest;G.debtInterest=(G.debtInterest||0)+interest;updateDebtPeak();syncDebtMode();
+ G.debtCallIn=debtCallGap();
+ var lines=[
+  "📞 地下錢莊來電：「師傅，負債 $"+debtNow().toLocaleString()+"，利息先加 $"+interest+"！討債集團隨機人數，隨時可能衝進去！」",
+  "🕶️ 討債小弟站門口：「欠的 $"+debtNow().toLocaleString()+" 什麼時候還？利息 $"+interest+" 先記上，討債集團隨時衝進來開扁！」",
+  "📞 討債電話：「負債 $"+debtNow().toLocaleString()+"，利息 +$"+interest+"！還清前討債集團不會走！」"];
+ setTimeout(function(){if(G.phase==="repair"&&debtNow()>0){showToast(pick(lines),3400);sfx("bad");renderAll();}},700);
+}
 function nextCustomer(){
  G.phase="repair";G.custMaxCombo=0;G.errors=0;G.rageCount=0;G.errorsSinceRage=0;G.rageCalmed=false;G.rageReason=null;G.nearRage=false;G.lowWarned=false;G.tipBonus=0;G.quizErrors=0;G.stage="diagnose";G.midCount=0;G.nagged=false;G.combo=0;G.selTool=null;
  G.demand=null;G.usedDemands=[];G.usedHarsh=[];G.moodSayCd=0;G.nextDemandIn=G.first?16:Math.max(4,rnd(10,15)-G.custIdx*.7);
@@ -827,7 +1636,8 @@ function nextCustomer(){
  }
  G.cust=cust;G.event=event;
  G.mood=cust.patience<=.65?62:cust.haggle<.85?66:cust.patience>=1.2?78:72;
- if(event)G.mood=clamp(G.mood+({quake:-8,typhoon:-10,cold:-5,plum:-6,holiday:-7,oilprice:-4,invoice:12,tax:-6,exam:-12,newyear:-6,baseball:10,blackout:-8,mrt:-8}[event.id]||0),0,100);
+ var rainImmune=!!(event&&event.fx==="rain"&&hasShop("raincoat"));
+ if(event)G.mood=clamp(G.mood+(rainImmune?6:({quake:-8,typhoon:-10,cold:-5,plum:-6,holiday:-7,oilprice:-4,invoice:12,tax:-6,exam:-12,newyear:-6,baseball:10,blackout:-8,mrt:-8}[event.id]||0)),0,100);
  if(G.upgrades.coffee)G.mood=clamp(G.mood+8,0,100);
  G.nextDemandIn*=moodDemandMul()*(G.upgrades.dog?1.35:1);
  /* 決定維修項目 */
@@ -847,8 +1657,8 @@ function nextCustomer(){
  var t=G.custIdx/9;
  var base=66-G.custIdx*3.1;
  var custPm=1+(cust.patience-1)*(.45+.55*t);
- var evPm=event?1+(event.patience-1)*(.5+.5*t):1;
- G.patienceMax=G.first?55:Math.max(36-G.custIdx*1.4,base*custPm*evPm*(keys.length===3?2.15:keys.length===2?1.55:1));
+ var evPm=(event&&!rainImmune)?1+(event.patience-1)*(.5+.5*t):1; /* 雨衣：雨天事件耐心懲罰完全免疫 */
+ G.patienceMax=(G.first?55:Math.max(36-G.custIdx*1.4,base*custPm*evPm*(keys.length===3?2.15:keys.length===2?1.55:1)))*(hasShop("tissue")?1.3:1)*(rainImmune?1.2:1);
  G.patience=G.patienceMax;G.sat=100;
  /* 畫面 */
  $("face").textContent=cust.face;$("face").classList.remove("angry");
@@ -866,7 +1676,9 @@ function nextCustomer(){
    $("tickerTxt").textContent=event.ticker;
  }else{$("eventBar").classList.remove("on");$("tickerTxt").textContent="即時快訊：格鬥機車行生意興隆，修車兼格鬥，奧客進門請先想清楚……";}
  buildTools();startStage();renderAll();startTimer();
+ debtCustomerEvent();
  if(G.first){floatTxt("🚨 客人衝進來了！",26,6);}
+ if(rainImmune)floatTxt("🌧️ 雨衣護體，雨天事件免疫！客人耐心 +20%",8,6,"#0b6b4f");
 }
 function curJob(){return JOBS[G.jobs[G.jobIdx]]}
 function curStep(){return G.stepsList[G.stepIdx]}
@@ -934,13 +1746,12 @@ function chooseQuiz(opt){
    }
    renderAll();return;
  }
- /* 選錯：浪費時間、客人碎念 */
- G.errors++;G.quizErrors++;G.combo=0;G.quizWrong.push(opt);
+ /* 選錯不講明：不劃掉選項、沒紅字沒音效，只默默扣耐心/心情，客人只露出不耐煩 */
+ G.errors++;G.quizErrors++;G.combo=0;
  G.sat=clamp(G.sat-(9+G.custIdx),0,100);
- addPatience(-(6+G.custIdx*.8));addMood(-8,true);
- say(G.stage==="diagnose"?"蛤？那個跟我的車沒關係吧，師傅你認真一點啦":"欸那個規格不對吧？裝錯會出事捏！");
- floatTxt("❌ 判斷錯誤，浪費時間！",28,22);
- sfx("bad");renderQuiz();checkRageFromError();renderAll();
+ addPatience(-(6+G.custIdx*.8)*(hasShop("lamp")?.1:1));addMood(hasShop("lamp")?-3:-8,true);
+ say(pick(WRONG_LINES));
+ checkRageFromError();renderAll();
 }
 function selectTool(t,btn){
  if(G.phase!=="repair"||G.stage!=="steps"||G.demand)return;
@@ -950,15 +1761,21 @@ function selectTool(t,btn){
 }
 function renderHint(){
  if(G.phase!=="repair")return;
- if(G.stage==="diagnose"){$("hint").innerHTML="🔍 第一步：先診斷故障，選錯會浪費客人耐心！";return;}
- if(G.stage==="spec"){$("hint").innerHTML="📦 第二步：選對零件規格，選錯客人會碎念！";return;}
+ if(G.stage==="diagnose"){$("hint").innerHTML="🔍 第一步：先診斷故障";return;}
+ if(G.stage==="spec"){$("hint").innerHTML="📦 第二步：選零件規格";return;}
  var s=curStep();
  $("hint").innerHTML=G.selTool
    ?"👉 拿著 "+TOOLS[G.selTool].i+" "+TOOLS[G.selTool].n+"，點機車的「"+PARTS[s.part].n+"」！"
    :"👇 先選工具：要「"+s.label+"」";
 }
+function syncShopMoney(){
+ var sm=$("shopMoney");if(sm){sm.textContent=moneyLabel();sm.classList.toggle("debt",G.wallet<0);}
+ var dm=$("dayMoney");if(dm){dm.textContent=G.wallet<0?"🔴 目前負債 -$"+debtNow().toLocaleString():"💰 目前金錢 $"+G.wallet.toLocaleString();dm.classList.toggle("debt",G.wallet<0);}
+}
 function renderAll(){
- $("hudMoney").textContent="💰 $"+G.wallet.toLocaleString();
+ syncDebtMode();
+ $("hudMoney").textContent=moneyLabel();$("hudMoney").classList.toggle("debt",G.wallet<0);
+ syncShopMoney();
  $("hudCust").textContent="客人 "+Math.min(G.custIdx+1,10)+"/10";
  $("hudRep").textContent="⭐".repeat(clamp(Math.round(G.rep),0,5))||"☆";
  var job=curJob();
@@ -991,7 +1808,7 @@ function challengeProg(){
 }
 function checkChallenge(){
  if(!G.challengeDone&&challengeProg()>=G.challenge.goal){
-   G.challengeDone=true;G.wallet+=G.challenge.bonus;G.dayIncome+=G.challenge.bonus;
+   G.challengeDone=true;addMoney(G.challenge.bonus);G.dayIncome+=G.challenge.bonus;
    ach("challenge","每日挑戰完成："+G.challenge.n);
    floatTxt("🎯 挑戰獎金 +$"+G.challenge.bonus,30,12,"#0b6b4f");
  }
@@ -1011,6 +1828,14 @@ function renderBars(){
  if(G.demand){$("demandPatFill").style.width=p+"%";$("demandPatNum").textContent=Math.ceil(G.patience)+" 秒";
   $("demandMoodFill").style.width=G.mood+"%";$("demandMoodFill").style.background=mt.color;
   $("demandMoodNum").textContent=mt.emoji+" "+Math.round(G.mood);}
+ var php=playerHpNow(),pmax=playerMaxHp(),pratio=php/pmax;
+ $("playerHpFill").style.width=(pratio*100)+"%";
+ $("playerHpNum").textContent=php+"/"+pmax+(pratio<=.3?" ⚠️":"");
+ $("playerHpNum").style.color=pratio<=.3?"#d92b20":"";
+ var hw=$("hpWarn");
+ if(pratio<=.3){hw.className="on";hw.textContent="⚠️ 師傅血量只剩 "+php+"/"+pmax+"！被打的血不會自己好，結算商店買回血道具（沒錢可賒帳）再開扁，血量歸零直接 Game Over！";}
+ else{hw.className="";hw.textContent="";}
+ $("fightBtn").textContent=pratio<=.3?"🔥 開扁（血量危險！）":"🔥 開扁";
  $("face").style.background=mt.faceBg;
  $("face").classList.toggle("angry",(G.patience<12&&G.phase==="repair")||G.phase==="rage"||G.nearRage||(G.mood<40&&G.phase==="repair"));
 }
@@ -1172,6 +1997,13 @@ function startTimer(){
      G.nextDemandIn-=.1;
      if(G.nextDemandIn<=0)spawnDemand();
    }
+   if(debtNow()>0){G.debtCallIn=(G.debtCallIn==null?debtCallGap():G.debtCallIn)-.1;
+     if(G.debtCallIn<=0){if(G.demand)G.debtCallIn=3;else{debtCall();G.debtCallIn=debtCallGap();}}}
+   /* 結算沒來的討債集團埋伏在修車中途：隨機秒數到就整團衝進來 */
+   if(G.gangDeferred&&debtNow()>0&&!G.debtGrace&&!G.debtGangPending&&!G.debtGangShowing){
+     G.gangDeferIn=(G.gangDeferIn||rnd(5,18))-.1;
+     if(G.gangDeferIn<=0&&!G.demand){G.gangDeferred=false;requestDebtGang("door",true,Math.round(rnd(500,1600)));}
+   }
    if(G.phase==="repair"&&!G.demand&&G.patience<14&&!G.nagged){G.nagged=true;say(G.cust.nag);floatTxt("😤 客人快爆發了！",30,4)}
    if(G.phase==="repair"&&!G.demand&&G.patience<=6&&!G.lowWarned){G.lowWarned=true;G.nearRage=true;floatTxt("💢 耐心見底，再等下去要開扁了！",14,4);sfx("bad");}
    if(G.patience<=0){G.patience=0;renderBars();patienceExpired();return;}
@@ -1208,19 +2040,14 @@ function tapPart(part,btn){
    }
    renderAll();
  }else{
-   /* 錯誤 */
+   /* 選錯工具/部位不講明：沒紅字、沒音效、車不抖，只默默扣耐心/心情/滿意，客人只露出不耐煩 */
    G.errors++;
-   if(G.combo>=3)floatTxt("💔 連擊中斷！",40,14);
    G.combo=0;
    var dmg=(11+G.custIdx*1.2+(G.cust.strict?5:0))*(G.upgrades.lift?.5:1)*(G.upgrades.toolbox?.7:1);
    G.sat=clamp(G.sat-dmg,0,100);
-   if(!G.upgrades.apprentice)addPatience(-(3+G.custIdx*.4));
-   addMood(G.upgrades.apprentice?-4:-9,true);
+   if(!G.upgrades.apprentice)addPatience(-(3+G.custIdx*.4)*(hasShop("lamp")?.1:1));
+   addMood(hasShop("lamp")?(G.upgrades.apprentice?-2:-3):(G.upgrades.apprentice?-4:-9),true);
    say(pick(WRONG_LINES));
-   floatTxt("❌ 不是這樣啦！",36,24);
-   sfx("bad");
-   var wrap=$("scooterWrap");wrap.style.transform="translateX(-50%) rotate(-1.5deg)";
-   setTimeout(function(){wrap.style.transform=""},180);
    checkRageFromError();
    renderAll();
  }
@@ -1239,9 +2066,9 @@ function finishRepair(){
  if(G.mood<40)haggleFactor*=.92;
  if(G.upgrades.pos)haggleFactor=1-(1-haggleFactor)*.5;
  price=Math.round(price*haggleFactor*evHaggle/10)*10;
- var tipMul=G.cust.tip*(G.event?G.event.tip:1)*(G.upgrades.parts?1.4:1)*(G.upgrades.neon?1.25:1)*(1+(G.rep-3)*.08)*(G.mood>=80?1.35:G.mood>=60?1.1:G.mood>=40?.8:G.mood>=20?.5:.25);
+ var tipMul=G.cust.tip*(G.event?G.event.tip:1)*(G.upgrades.parts?1.4:1)*(G.upgrades.neon?1.25:1)*(hasShop("detergent")?1.4:1)*(1+(G.rep-3)*.08)*(G.mood>=80?1.35:G.mood>=60?1.1:G.mood>=40?.8:G.mood>=20?.5:.25);
  var tipBase={S:.55,A:.35,B:.15,C:0}[grade];
- var tip=Math.round((totalPrice()*tipBase*tipMul+G.tipBonus+(G.event&&G.event.bonus?G.event.bonus:0)+Math.min(G.custMaxCombo||0,10)*8)/10)*10;
+ var tip=Math.round((totalPrice()*tipBase*tipMul+G.tipBonus+(G.event&&G.event.bonus?G.event.bonus:0)+Math.min(G.custMaxCombo||0,10)*8*(hasShop("keyboard")?2:1))/10)*10;
  if(G.sat<35)tip=0;
  if(G.rageCalmed)tip=Math.round(tip*.45/10)*10;
  var pay={price:price,tip:tip,grade:grade,haggled:haggleFactor<1||evHaggle<1,rageCalmed:G.rageCalmed,mood:Math.round(G.mood),moodLabel:moodTierOf(G.mood).emoji+" "+moodTierOf(G.mood).label};
@@ -1282,20 +2109,69 @@ function customerLeaves(){
 }
 function applyPay(pay){
  var total=pay.price+pay.tip;
- G.wallet+=total;G.dayIncome+=total;
+ pay.debtRepaid=addMoney(total);pay.debtLeft=debtNow();
+ G.dayIncome+=total;
  if(pay.grade==="S"||pay.grade==="A")G.rep=clamp(G.rep+.25,0,5);
  checkChallenge();
  var m=$("hudMoney");m.classList.remove("bump");void m.offsetWidth;m.classList.add("bump");
  return total;
 }
+function shopCardInner(card){
+ var owned=card.bought||(!card.heal&&hasShop(card.id));
+ var foot=owned?(card.heal?"✅ 已"+(card.id==="noodles"?"食用":"喝完")+"，血量 +"+card.heal:"✅ 已擁有・效果生效中"):'<span class="price">$'+card.cost.toLocaleString()+"</span>";
+ return '<span class="rare">'+RARITY[card.r].label+'</span><span class="ic">'+card.i+"</span>"+card.name+'<span class="eff desc">'+card.eff+"</span>"+foot;
+}
 function shopCardHTML(){
- var s=SHOP[G.shopIdx%SHOP.length];G.shopIdx++;
- var who=G.cust?G.cust.name:"客人";
- s._si=((s._si||0)+1)%s.scenes.length;
- var scene=s.scenes[s._si].replace(/\{name\}/g,who);
- return{href:s.u,html:'<span class="ic">'+s.i+"</span>"+s.n+"<br>"+scene+"<br>"+s.price};
+ /* 永久道具買過就不再出現，輪替跳過；泡麵/水壺是消耗品，每次出現都能再買回血 */
+ var s=null;
+ for(var k=0;k<SHOP.length;k++){
+   var cand=SHOP[G.shopIdx%SHOP.length];G.shopIdx++;
+   if(cand.heal||!hasShop(cand.id)){s=cand;break;}
+ }
+ if(!s)s=SHOP[0];
+ var card={id:s.id,href:s.u,cost:s.cost,name:s.n,i:s.i,r:s.r,eff:s.eff,heal:s.heal||0,bought:false};
+ card.html=shopCardInner(card);
+ return card;
+}
+/* 買商品卡：扣遊戲金錢、效果立刻生效，再開連結；錢不夠直接擋下（卡片本身也會變灰鎖住） */
+function buyShopCard(card,after){
+ if(!card||card.bought||(!card.heal&&hasShop(card.id))||G.wallet<card.cost)return false;
+ G.wallet-=card.cost;sfx("coin");
+ if(card.heal){
+   var before=playerHpNow();
+   G.playerHp=clamp(before+card.heal,0,playerMaxHp());
+   card.bought=true;
+   showToast(card.i+" 買下"+card.name+" -$"+card.cost.toLocaleString()+"<br>❤️ 血量 "+before+" → "+G.playerHp+"/"+playerMaxHp()+(before>=playerMaxHp()?"（已滿血）":"")+"<br>正在打開商品頁…",2600);
+ }else{
+   G.shopOwned[card.id]=true;
+   showToast("✅ 買下"+card.name+" -$"+card.cost.toLocaleString()+"<br>"+card.eff+"<br>效果已生效，正在打開商品頁…",2800);
+ }
+ /* 連結由卡片本身的預設行為開啟（一般瀏覽器開新分頁、App 內建瀏覽器同頁開啟），
+    畫面重繪延後一格，避免把正在開啟的連結取消掉 */
+ if(after)setTimeout(after,0);
+ return true;
+}
+/* 打烊頁商品卡：同樣錢夠才能點，錢不夠變灰鎖住，買過顯示已擁有 */
+function renderDayShop(){
+ syncShopMoney();
+ var card=G.dayShop,a=$("shopCard2");if(!card)return;
+ var owned=card.bought||(!card.heal&&hasShop(card.id));
+ var afford=G.wallet>=card.cost;
+ a.innerHTML=shopCardInner(card);
+ a.className="upg r-"+card.r+" shopCard dayShop"+(owned?" owned":"");
+ a.classList.toggle("locked",!afford&&!owned);
+ if(afford&&!owned){
+   a.href=card.href;a.removeAttribute("aria-disabled");a.style.pointerEvents="auto";
+   a.target=INAPP?"_self":"_blank";
+   a.onclick=function(ev){if(!buyShopCard(card,function(){renderDayShop();renderAll();}))ev.preventDefault();};
+ }else{
+   a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.style.pointerEvents="none";
+   a.removeAttribute("title");
+   a.onclick=function(ev){ev.preventDefault();};
+ }
 }
 function showResult(pay,title){
+ if(G.phase==="end"||G.gameOver)return; /* 已結束停在結算畫面，延遲觸發的結算不再蓋上來 */
  var total=applyPay(pay);
  $("grade").textContent=pay.left?"💨":pay.grade;
  $("grade").style.fontSize=pay.left?"64px":"96px";
@@ -1303,19 +2179,87 @@ function showResult(pay,title){
  var lines="";
  if(pay.left)lines="客人等到翻臉，騎去別間了<br>名聲下降 ⭐";
  else{
-   lines="工錢 <b>$"+pay.price.toLocaleString()+"</b>"+(pay.haggled?"（被殺價了…）":"")+"<br>小費 <b>$"+pay.tip.toLocaleString()+"</b>"+(pay.rageCalmed?"（打過一架，小費打折了…）":"")+((G.custMaxCombo||0)>=3&&pay.tip>0?"（含 "+G.custMaxCombo+" 連擊加成）":"");
-   lines+='<br>入帳 <span class="big">$'+total.toLocaleString()+"</span>";
-   lines+="<br>"+({S:"客人讚不絕口：師傅你是神！",A:"客人很滿意，下次還來",B:"客人勉強接受",C:"客人碎念著騎走了"} )[pay.grade];
-   if(pay.moodLabel)lines+="<br>客人心情："+pay.moodLabel+(pay.mood>=80?"（小費加碼！）":pay.mood<40?"（小費縮水…）":"");
+   lines="工錢 <b>$"+pay.price.toLocaleString()+"</b>"+(pay.haggled?"（被殺價了…）":"")+" ・ 小費 <b>$"+pay.tip.toLocaleString()+"</b>"+(pay.rageCalmed?"（打過一架，小費打折了…）":"")+((G.custMaxCombo||0)>=3&&pay.tip>0?"（含 "+G.custMaxCombo+" 連擊加成）":"");
+   lines+='<br>入帳 <span class="big">$'+total.toLocaleString()+"</span> ・ "+({S:"客人讚不絕口：師傅你是神！",A:"客人很滿意，下次還來",B:"客人勉強接受",C:"客人碎念著騎走了"} )[pay.grade];
+   if(pay.moodLabel)lines+="（心情："+pay.moodLabel+(pay.mood>=80?"，小費加碼！":pay.mood<40?"，小費縮水…":"")+"）";
  }
+ if(pay.debtRepaid>0)lines+="<br>🔴 優先還債 <b>-$"+pay.debtRepaid.toLocaleString()+"</b>"+(pay.debtLeft>0?"，還剩負債 $"+pay.debtLeft.toLocaleString()+"（進度 "+debtProgress()+"%）":"，🎉 負債還清了！");
+ else if(debtNow()>0)lines+="<br>🔴 目前負債 <b>$"+debtNow().toLocaleString()+"</b>（已還 $"+(G.debtRepaid||0).toLocaleString()+"，進度 "+debtProgress()+"%）";
+ if(playerHpNow()<playerMaxHp())lines+="<br>❤️ 血量 <b>"+playerHpNow()+"/"+playerMaxHp()+"</b>（不會自己恢復，買回血道具補，沒錢可賒帳）";
+ if(debtNow()>0)lines+="<br>🕶️ <b>討債集團 Lv."+debtTier()+"</b>（"+gangRangeLabel()+"）隨時可能衝進來，血歸零 Game Over";
  $("resultBody").innerHTML=lines;
+ G.phase="settle";stopTimer();
+ G.demand=null;$("demand").classList.remove("on");
  G.refreshCount=0;
+ G.debtGrace=false; /* 寬限期到結算為止：之後討債集團隨機人數、隨機時機再出現 */
+ G.gangDeferred=false;
+ if(G.gangJustFought){G.gangJustFought=false;G.debtGrace=debtNow()>0;} /* 剛打完亂入的討債集團，結算不馬上再來一團 */
+ else if(debtNow()>0&&!G.debtGangPending&&!G.debtGangShowing){
+   /* 結算時機隨機：一半多現在就來，其餘埋伏到下一位修車中途或格鬥亂入（最後一位必來） */
+   if(G.custIdx>=9||Math.random()<.55)requestDebtGang("settle",true,Math.round(rnd(900,2800)));
+   else{G.gangDeferred=true;G.gangDeferIn=rnd(5,18);rollGangCount();}
+ }
  drawShopOffer();
- renderUpgrades();renderAll();
+ renderHealShop();renderUpgrades();renderAll();
  $("resultOv").classList.add("on");
- if(total>0)sfx("coin");
+ var nb=$("nextBtn");
+ if(gangImminent()){
+   nb.disabled=true;nb.textContent="🕶️ 討債集團衝進來了…";
+   sfx("bad");
+ }else{nb.disabled=false;nb.textContent="下一位 ➜";}
+ if(total>0&&debtNow()<=0)sfx("coin");
 }
 /* ----- 裝備商店：每次結算隨機抽 5 個升級 + 1 張商品卡湊 6 格，可付費刷新 ----- */
+function renderDebtBar(){
+ var bar=$("debtBar");if(!bar)return;
+ if(debtNow()<=0){bar.className="";bar.innerHTML="";return;}
+ bar.className="on";
+ bar.innerHTML="🕶️ 討債集團 Lv."+debtTier()+"・"+debtTierName()+"　🔴 負債 $"+debtNow().toLocaleString()
+  +"<br>賺的錢優先還債，利息約 $"+debtInterestAmount().toLocaleString()+"／位客人；"+(G.creditUsed?"🔒 <b>賒帳已關閉</b>（已賒一樣，打贏討債重置額度才能再賒）":"🕶️ 賒帳額度 <b>$"+(G.creditQuota||0).toLocaleString()+"</b>（只能賒一樣：藥水或裝備，買完關閉）")
+  +(gangImminent()?"<br><b>討債集團已衝進店裡！這次 "+gangCountNow()+" 人，打贏額度重置繼續修車，被打死 Game Over</b>"
+    :G.debtGrace?"<br>打贏後可再欠債一次繼續修車，之後討債集團 "+gangRangeLabel()+" 隨時可能再來"
+    :"<br>討債集團 "+gangRangeLabel()+"，結算後/修車中/打架時都可能衝進來，直到還清或被打死")
+  +'<div class="debtProg"><i style="width:'+debtProgress()+'%"></i></div>';
+ var nb=$("nextBtn");
+ if(nb&&gangImminent()){nb.disabled=true;nb.textContent="🕶️ 討債集團衝進來了…";}
+}
+function renderHealShop(){
+ renderDebtBar();
+ var php=playerHpNow(),pmax=playerMaxHp(),missing=pmax-php;
+ $("healBar").className=php/pmax<=.3?"low":"";
+ $("healTitle").innerHTML="❤️ 回血道具　師傅血量 "+php+"/"+pmax
+   +(missing<=0?"（滿血，不用買）":"（還差 "+missing+"）")
+   +"<small>"+(G.creditUsed?"🔒 賒帳已關閉（已賒一樣，打贏討債重置額度才能再賒）；血量歸零 Game Over":debtNow()>0?"🕶️ 只能賒一樣（藥水或裝備），買完賒帳關閉，打贏討債重置；血量歸零 Game Over":"買了立刻回；沒錢只能賒一樣，買完關閉，討債集團隨機人數隨時上門！")+"</small>";
+ $("healItems").innerHTML=HEAL_ITEMS.map(function(h){
+   var gain=Math.min(h.heal,missing);
+   var price=h.cost;
+   var dis=missing<=0||(G.wallet<price&&G.creditUsed);
+   var credit=!dis&&G.wallet<price;
+   var label=missing<=0?"✅ 已滿血":(G.wallet<price&&G.creditUsed?"🔒 賒帳關閉 $"+price.toLocaleString():credit?"🕶️ 只能賒一樣 $"+price.toLocaleString():"$"+price.toLocaleString());
+   return '<button class="healItem'+(credit?" credit":"")+'" data-heal="'+h.id+'" '+(dis?"disabled":"")+'>'
+     +'<span class="ic">'+h.i+"</span>"+h.n+"<br>"
+     +'<span class="healAmt">'+(h.heal>=999?"血量回滿":"回復 +"+h.heal+(gain<h.heal?"（+"+gain+"）":""))+"</span><br>"
+     +'<span class="price">'+label+"</span></button>";
+ }).join("");
+ Array.prototype.forEach.call($("healItems").querySelectorAll("button.healItem[data-heal]"),function(b){
+   b.onclick=function(){
+     var h=HEAL_ITEMS.filter(function(x){return x.id===b.getAttribute("data-heal")})[0];
+     var before=playerHpNow();
+     var price=h.cost;
+     if(!h||before>=playerMaxHp())return;
+     var onCredit=G.wallet<price;
+     if(onCredit&&G.creditUsed)return; /* 已賒一樣，賒帳關閉 */
+     if(onCredit)useCredit(price);
+     G.wallet-=price;updateDebtPeak();syncDebtMode();
+     G.playerHp=clamp(before+h.heal,0,playerMaxHp());
+     sfx("ok");
+     showToast(h.i+(onCredit?" 賒帳買了":" 買了")+h.n+" -$"+price.toLocaleString()
+        +(onCredit?"（記入負債 $"+debtNow().toLocaleString()+"，🔒 賒帳已關閉，打贏討債才能再賒一樣"+(gangImminent()?"，討債集團衝進來了！":G.debtGrace?"，討債集團隨時可能衝進來":"")+"）":"")
+       +"<br>❤️ 血量 "+before+" → "+G.playerHp+"/"+playerMaxHp(),2800);
+     renderHealShop();renderUpgrades();renderAll();
+   };
+ });
+}
 function unownedUpgrades(){return UPGRADES.filter(function(u){return !G.upgrades[u.id]})}
 function drawShopOffer(){
  var pool=unownedUpgrades().slice(),offer=[];
@@ -1335,13 +2279,25 @@ function refreshCost(){return 100+G.refreshCount*50}
 function renderUpgrades(){
  var cells=G.shopOrder.map(function(tok,idx){
    var delay=' style="animation-delay:'+(idx*45)+'ms"';
-   if(tok==="s")return '<a class="shopCard deal"'+delay+' target="_blank" rel="noopener" title="長按複製連結" href="'+G.currentShop.href+'">'+G.currentShop.html+"</a>";
+   /* 商品卡跟裝備一樣看錢：錢不夠變灰 disabled 不能點；錢夠鮮明可點，點了扣錢開連結 */
+   if(tok==="s"){
+     var sc=G.currentShop;
+     var sOwned=sc.bought||(!sc.heal&&hasShop(sc.id));
+     if(sOwned)return '<button class="upg r-'+sc.r+' shopCard owned deal"'+delay+' disabled>'+shopCardInner(sc)+'</button>';
+     if(G.wallet<sc.cost)return '<button class="upg r-'+sc.r+' shopCard locked deal"'+delay+' disabled aria-disabled="true">'+shopCardInner(sc)+'</button>';
+     return '<a class="upg r-'+sc.r+' shopCard deal"'+delay+' target="'+(INAPP?"_self":"_blank")+'" rel="noopener" href="'+sc.href+'">'+shopCardInner(sc)+'</a>';
+   }
    var u=UPGRADES.filter(function(x){return x.id===tok.slice(2)})[0];
    var owned=G.upgrades[u.id];
-   return '<button class="upg deal r-'+u.r+(owned?" owned":"")+'"'+delay+' data-upg="'+u.id+'" '+((owned||G.wallet<u.cost)?"disabled":"")+'>'
+   var credit=!owned&&canCreditUpgrade(u.cost);
+   var afford=!owned&&(G.wallet>=u.cost||credit);
+   var foot=owned?"✅ 已升級":credit?'<span class="price">🕶️ 只能賒一樣 $'+u.cost.toLocaleString()+"</span>"
+     :G.wallet<u.cost&&G.creditUsed?'<span class="price">$'+u.cost.toLocaleString()+"・🔒賒帳關閉</span>"
+     :G.wallet<u.cost&&(G.creditQuota||0)>0?'<span class="price">$'+u.cost.toLocaleString()+"・額度 $"+(G.creditQuota||0).toLocaleString()+"</span>"
+     :'<span class="price">$'+u.cost.toLocaleString()+"</span>";
+   return '<button class="upg deal r-'+u.r+(owned?" owned":"")+(credit?" credit":"")+'"'+delay+' data-upg="'+u.id+'" '+(!afford?"disabled":"")+'>'
      +'<span class="rare">'+RARITY[u.r].label+"</span>"
-     +'<span class="ic">'+u.i+"</span>"+u.n+"<br>"+u.d+"<br>"
-     +(owned?"✅ 已升級":'<span class="price">$'+u.cost.toLocaleString()+"</span>")+"</button>";
+     +'<span class="ic">'+u.i+"</span>"+u.n+'<span class="desc">'+u.d+"</span>"+foot+"</button>";
  });
  /* 升級全買完時補滿 6 格 */
  while(cells.length<6)cells.push('<button class="upg owned" disabled><span class="ic">🏆</span>全部升級完成<br>格鬥機車行天下第一</button>');
@@ -1349,17 +2305,29 @@ function renderUpgrades(){
  Array.prototype.forEach.call($("upgrades").querySelectorAll("button.upg[data-upg]"),function(b){
    b.onclick=function(){
      var u=UPGRADES.filter(function(x){return x.id===b.getAttribute("data-upg")})[0];
-     if(G.wallet<u.cost||G.upgrades[u.id])return;
-     G.wallet-=u.cost;G.upgrades[u.id]=true;sfx("coin");
+     if(!u||G.upgrades[u.id]||(G.wallet<u.cost&&!canCreditUpgrade(u.cost)))return;
+     var onCredit=G.wallet<u.cost;
+     if(onCredit)useCredit(u.cost); /* 賒一樣就關閉，打贏討債重置才能再賒 */
+     G.wallet-=u.cost;G.upgrades[u.id]=true;
+     updateDebtPeak();syncDebtMode();sfx("coin");
+     if(onCredit)showToast("🕶️ 賒帳買了裝備 "+u.i+" "+u.n+" -$"+u.cost.toLocaleString()+"<br>記入負債 $"+debtNow().toLocaleString()+"，🔒 賒帳已關閉，打贏討債重置額度才能再賒一樣"+(gangImminent()?"<br>討債集團衝進來了！":G.debtGrace?"<br>討債集團隨時可能衝進來":""),3000);
+     if(u.id==="sandbag")G.playerHp=clamp(playerHpNow()+40,0,playerMaxHp());
      ach("upg","店面升級："+u.n);
      if(u.id==="lift")$("lift").classList.add("on");
      if(u.id==="parts"||u.id==="neon"){$("sign").classList.add("neon");$("shopDeco").textContent="🛞🔩🧰🏆✨"}
      if(u.id==="wrench")$("shopDeco").textContent="🛞🔩🧰🔌";
      if(u.id==="dog")$("shopDeco").textContent="🛞🔩🧰🐶";
      if(u.id==="apprentice")$("shopDeco").textContent="🛞🔩🧰🧑‍🔧";
-     renderUpgrades();renderAll();
+     renderHealShop();renderUpgrades();renderAll();
    };
  });
+ /* 商品卡點擊：扣錢後開連結（長按複製會被上面的 lpFired 攔截，不會扣錢） */
+ var shopA=$("upgrades").querySelector("a.shopCard");
+ if(shopA)shopA.onclick=function(ev){
+   if(!buyShopCard(G.currentShop,function(){renderHealShop();renderUpgrades();renderAll();}))ev.preventDefault();
+ };
+ var sub=$("shopSub");
+ if(sub)sub.textContent=G.creditUsed?"🔒 賒帳已關閉（打贏討債重置）":(G.creditQuota||0)>0?"🕶️ 只能賒一樣・額度 $"+(G.creditQuota||0).toLocaleString():"買了立刻強化";
  /* 刷新按鈕：第一次 $100，之後每次 +$50；錢不夠或沒新貨就灰掉 */
  var cost=refreshCost(),btn=$("refreshBtn");
  var left=unownedUpgrades().filter(function(u){return G.shopOffer.indexOf(u.id)<0}).length;
@@ -1373,17 +2341,20 @@ $("refreshBtn").onclick=function(){
  G.wallet-=cost;G.refreshCount++;sfx("coin");
  var prev=G.shopOffer.slice().sort().join(",");
  for(var t=0;t<6;t++){drawShopOffer();if(G.shopOffer.slice().sort().join(",")!==prev)break;}
- renderUpgrades();renderAll();
+ renderHealShop();renderUpgrades();renderAll();
 };
 $("nextBtn").onclick=function(){
+ if(gangImminent())return;
  $("resultOv").classList.remove("on");
  G.first=false;G.custIdx++;
- if(G.custIdx>=10)dayEnd();
+ if(debtNow()>=8000){G.earlyClose=true;dayEnd();}
+ else if(G.custIdx>=10)dayEnd();
  else nextCustomer();
 };
 
 /* ---------- 打架：2D 格鬥（快打旋風風） ---------- */
 var F=null;
+var fightContinueWin=null; /* 討債扁完等玩家按「繼續修車」：null=未等待，true/false=打贏/判定負 */
 var INPUT={left:false,right:false,crouch:false,block:false};
 var GROUND=228,ARENA_W=480;
 var ATTACKS={
@@ -1391,11 +2362,31 @@ var ATTACKS={
  heavy:{range:68,dmg:[13,18],cd:.68,startup:.17,dur:.34,kb:300,hurt:.36,en:17,label:"重拳"},
  kick:{range:82,dmg:[9,13],cd:.5,startup:.11,dur:.28,kb:210,hurt:.26,en:14,label:"踢擊"}
 };
+/* 格鬥武器掉落：師傅和敵人都能撿，攻擊大增、範圍變長，有耐久用完就壞 */
+var WEAPONS=[
+ {id:"wrench",n:"大扳手",i:"🛠️",mul:1.6,range:18,dur:5},
+ {id:"tire",n:"輪胎",i:"🛞",mul:1.4,range:26,dur:4},
+ {id:"oilbucket",n:"機油桶",i:"🛢️",mul:1.8,range:10,dur:3},
+ {id:"broom",n:"掃把",i:"🧹",mul:1.35,range:34,dur:6},
+ {id:"extinguisher",n:"滅火器",i:"🧯",mul:1.7,range:14,dur:4},
+ {id:"exhaust",n:"排氣管",i:"🪠",mul:1.55,range:22,dur:5}
+];
 var PLAYER_SKILLS=[
  {id:"wrench",n:"扳手旋風",i:"🛠️"},
  {id:"oil",n:"機油噴射",i:"🧴"},
  {id:"tire",n:"輪胎滾滾",i:"🛞"}
 ];
+/* 客人越生氣越強：怒氣% 依心情計算（心情 70 以上 0%，心情 0 約 +55%），
+   爆氣開扁至少 +30%、重複爆氣再疊加，奧客鬧事至少 +15%，上限 +75%。
+   怒氣同時放大血量/攻擊/速度/格擋/連招/技能，打贏獎勵也跟著放大。 */
+function angerBonus(mode){
+ var mood=(G&&typeof G.mood==="number")?G.mood:72;
+ var pct=mood>=70?0:Math.round((70-mood)/70*55);
+ if(mode==="rage")pct=Math.max(pct,30)+Math.max(0,(G.rageCount||1)-1)*10;
+ else if(mode==="aoke")pct=Math.max(pct,15);
+ else if(mode==="debt")pct=Math.max(pct,35);
+ return clamp(pct,0,75);
+}
 function enemyPower(mode,nameOverride,scale){
  var name=nameOverride||G.cust.name;
  scale=scale||1;
@@ -1418,14 +2409,24 @@ function enemyPower(mode,nameOverride,scale){
     血量/攻擊約 +20%，但漲幅隨順位爬升（前 2–3 位約 +10–13% 仍打得贏，
     中後段漲滿約 +18–22%、Boss 再多一點，要技能+格擋+裝備才打得贏） */
  var ramp=1.10+i*.0135+(p.boss?.025:0);
- return{hp:Math.round((96+i*13+((mode==="aoke"||mode==="rage")?14+i*2:0))*p.mul*scale*ramp),lv:lv,boss:!!p.boss,title:p.title,
-  atk:p.atk*(.88+i*.065)*(.75+.25*scale)*ramp,speed:(112+i*7.5)*p.speed*(1.04+Math.min(i,9)*.008),
-  block:clamp(p.block*.94+i*.019,.09,.52),aggro:clamp(p.aggro*.92+i*.038,.38,.90),
-  think:Math.max(.15,.37-i*.024-(p.boss?.05:0)),
-  cdMul:(1.04-i*.042)*(p.boss?.84:1),startupMul:(1.08-i*.036)*(p.boss?.88:1),
-  enRegen:1.9+i*.19,skill:Math.min(.95,.53+i*.055)};
+ /* 只有主要客人吃怒氣加成，混戰亂入的路人沒有 */
+ var anger=nameOverride?0:angerBonus(mode),am=1+anger/100;
+ return{hp:Math.round((96+i*13+((mode==="aoke"||mode==="rage")?14+i*2:0))*p.mul*scale*ramp*am),
+  lv:lv+Math.floor(anger/25),boss:!!p.boss,title:p.title,anger:anger,
+  atk:p.atk*(.88+i*.065)*(.75+.25*scale)*ramp*am,
+  speed:(112+i*7.5)*p.speed*(1.04+Math.min(i,9)*.008)*(1+anger/200),
+  block:clamp(p.block*.94+i*.019+anger*.0015,.09,.60),
+  aggro:clamp(p.aggro*.92+i*.038+anger*.002,.38,.95),
+  think:Math.max(.11,(.37-i*.024-(p.boss?.05:0))*(1-anger/280)),
+  cdMul:(1.04-i*.042)*(p.boss?.84:1)*(1-anger/320),
+  startupMul:(1.08-i*.036)*(p.boss?.88:1)*(1-anger/320),
+  enRegen:(1.9+i*.19)*(1+anger/110),skill:Math.min(.97,.53+i*.055+anger*.002)};
 }
-function playerDmgMul(){return (G.upgrades.glove?1.5:1.15)*(G.upgrades.wrench?1.1:1)}
+function playerDmgMul(){
+ var mul=(G.upgrades.glove?1.5:1.15)*(G.upgrades.wrench?1.1:1);
+ if(playerHpRatio()<=.3)mul*=.85; /* 血量太低手會軟，客人更容易打贏 */
+ return mul;
+}
 function mkFighter(x,isPlayer,hp,color,face,name,pw){
  return{x:x,y:GROUND,vx:0,vy:0,face:isPlayer?1:-1,hp:hp,maxHp:hp,energy:0,isPlayer:isPlayer,
   team:isPlayer?"p":"e",name:name||"師傅",pw:pw||{atk:1,speed:185,block:0,aggro:0,think:.3,cdMul:1,startupMul:1,enRegen:3.6,skill:0},
@@ -1444,17 +2445,26 @@ function nearestEnemy(from){
  return best;
 }
 function startFight(mode){
+ if(playerHpNow()<=0){G.gameOver=true;if(!G.deathCause)G.deathCause={type:"unknown",name:"",title:"💀 戰死機車行的師傅",line:"師傅血量歸零，倒在格鬥機車行"};dayEnd();return;}
+ syncDebtMode();
  G.fights++;G.phase="fight";stopTimer();$("demand").classList.remove("on");
  $("aokeOv").classList.remove("on");
- var pw=enemyPower(mode);
+ var dtier=debtTier();
+ var pw=mode==="debt"?enemyPower("aoke","國強",.72+dtier*.13):enemyPower(mode); /* 大哥戰力隨負債等級上升 */
  var enemyColors=["#d92b20","#9b59d0","#f5a623","#2b7de2","#ef6aa5"];
- var player=mkFighter(110,true,150+(G.upgrades.sandbag?40:0),"#0b6b4f","😤","師傅",null);
- var enemy=mkFighter(360,false,pw.hp,pw.boss?"#7a1020":pick(enemyColors),G.cust.face,G.cust.name,pw);
+ G.playerHp=playerHpNow();
+ var debtBossName=gangRoster()[0].name;
+ var player=mkFighter(110,true,playerMaxHp(),"#0b6b4f","😤","師傅",null);
+ player.hp=G.playerHp;
+ var enemy=mode==="debt"
+   ?mkFighter(360,false,pw.hp,"#111111","🕶️",debtBossName,pw)
+   :mkFighter(360,false,pw.hp,pw.boss?"#7a1020":pick(enemyColors),G.cust.face,G.cust.name,pw);
+ if(mode==="debt")enemy.isCollector=true;
  var fighters=[player,enemy];
  /* 多方混戰：約 1/4 場次觸發，後段更高；客人之間也會互打 */
  var meleeChance=G.custIdx===0?.08:Math.min(.4,.2+G.custIdx*.025);
  var meleeLine="";
- if(Math.random()<meleeChance){
+ if(mode!=="debt"&&Math.random()<meleeChance){
    var extraCount=(G.custIdx>=5&&Math.random()<.45)?2:1;
    var guestPool=CUSTOMERS.filter(function(c){return c.name!==G.cust.name});
    var spots=[285,425];
@@ -1469,24 +2479,107 @@ function startFight(mode){
  F={mode:mode,pw:pw,t:0,time:fighters.length>2?60:45,over:false,raf:0,lastTs:0,events:[],projectiles:[],particles:[],hazards:[],
     comboSide:null,comboCount:0,comboUntil:0,skillIdx:0,enraged:false,hits:0,dodges:0,
     fighters:fighters,enemyCount:fighters.length-1,nextEventAt:rnd(9,14),blackoutUntil:0,
+    killedByCollector:false,deathCause:null,weaponDrop:null,weaponAt:rnd(4,9),
+    policeAt:Math.random()<(.32+(fighters.length>2?.13:0)+(mode==="debt"?.13:0))?rnd(7,13):0,
+    /* 討債集團：專場是大哥先上、小弟接著衝進來；客人場也可能整團隨機亂入（見下方） */
+    collectorQueue:mode==="debt"?collectorJoinCount():0,
+    collectorRoster:mode==="debt"?gangRoster().slice(1):[],
+    collectorAt:0,collectorSpawned:0,collectorIntruded:false,
+    bossLadyAt:(!fighters.some(function(f){return f.name==="老闆娘"})&&Math.random()<.3)?rnd(8,14):0,
     player:player,enemy:enemy};
+ if(F.collectorQueue>0)F.collectorAt=rnd(Math.max(2.5,7-dtier),Math.max(4.5,11-dtier));
+ /* 負債中打客人場：討債集團有機會隨機整團亂入（寬限期/已排程登場時不重複） */
+ if(mode!=="debt"&&debtNow()>0&&!G.debtGrace&&!G.debtGangPending&&Math.random()<.38+dtier*.09){
+   rollGangCount();
+   F.collectorRoster=gangRoster().slice();
+   F.collectorQueue=F.collectorRoster.length;
+   F.collectorAt=rnd(4,11);
+   F.collectorIntruded=true;
+   G.gangDeferred=false;
+ }
  INPUT={left:false,right:false,crouch:false,block:false};
- $("enemyName").textContent=G.cust.face+" "+G.cust.name;
+ $("enemyName").textContent=mode==="debt"?"🕶️ "+debtBossName:(pw.anger>=35?"🤬 ":"")+G.cust.face+" "+G.cust.name;
  var tag=$("powerTag");
- tag.textContent=(F.enemyCount>1?"🤜🤛 多方混戰！師傅 vs "+F.enemyCount+" 人　":"")+"⚔️ 戰力 Lv."+pw.lv+(pw.title?"　"+pw.title:"")+"　血量 "+pw.hp;
- tag.className=pw.boss||F.enemyCount>1?"boss":"";tag.id="powerTag";
+ tag.textContent=(mode==="debt"?"🕶️ 討債集團 Lv."+dtier+"・大哥+小弟共 "+(1+F.collectorQueue)+" 人　":"")+(F.enemyCount>1?"🤜🤛 多方混戰！師傅 vs "+F.enemyCount+" 人　":"")+"⚔️ 戰力 Lv."+pw.lv+(pw.title?"　"+pw.title:"")+"　敵人血量 "+pw.hp+"　❤️ 師傅 "+player.hp+"/"+player.maxHp+(pw.anger>0?"　💢 怒氣 +"+pw.anger+"%":"")+(mode==="debt"&&F.collectorQueue>0?"　🕶️ 小弟 "+F.collectorQueue+" 人接著衝進來":"");
+ tag.className=pw.boss||F.enemyCount>1||pw.anger>=35||mode==="debt"?"boss":"";tag.id="powerTag";
  $("koDisp").className="";$("skillBanner").className="";$("comboDisp").className="";
+ fightContinueWin=null;$("fightContinueBtn").classList.remove("on");$("fightCard").classList.remove("awaitContinue");
  $("fightLog").textContent=F.enemyCount>1
    ?"🤜🤛 "+meleeLine+" 打贏獎勵加倍，攻擊會打最近的敵人！"
+   :(pw.anger>=25
+   ?"💢 "+G.cust.name+" 越生氣越強！怒氣 +"+pw.anger+"%，血量/攻擊/連招都變強，打贏獎勵也更高！"
    :(pw.boss
    ?"⚠️ "+G.cust.name+" 是 Boss 級！會連招會放技能，小心！"
    :(mode==="rage"?"💢 客人爆氣先動手！打贏他冷靜下來繼續修、乖乖付錢；打輸賠醫藥費！"
-   :(mode==="aoke"?"奧客先動手！扁回去，記得格擋和放技能！":"你先動手了！客人可不是吃素的！")));
+   :(mode==="aoke"?"奧客先動手！扁回去，記得格擋和放技能！":"你先動手了！客人可不是吃素的！"))));
+ if(mode==="debt")
+   $("fightLog").textContent="🕶️ "+debtBossName+"帶著小弟衝進店裡討債！討債集團 Lv."+dtier+" 共 "+(1+F.collectorQueue)+" 人，負債 $"+debtNow().toLocaleString()+"，打贏負債只減 $100（不會歸零）＋賒帳額度重置可再賒一樣，繼續修車；血量歸零直接 Game Over！";
+ if(player.hp/player.maxHp<=.3)
+   $("fightLog").textContent+=" ⚠️ 師傅血量只剩 "+player.hp+"/"+player.maxHp+"，沒買回血不會自己好，血量歸零直接 Game Over！";
  $("fightOv").classList.add("on");
  if(pw.boss)sfx("bad");
  updateFightHud();drawArena();
  F.lastTs=performance.now();
  F.raf=requestAnimationFrame(fightLoop);
+}
+function spawnJoiner(type){
+ if(!F||F.over)return;
+ var x=Math.random()<.5?44:ARENA_W-44,f;
+ if(type==="police"){
+   f=mkFighter(x,false,0,"#1c3f94","👮","警察",enemyPower(F.mode,"國強",1.05));
+   f.isPolice=true;
+   banner("👮 警察衝進來了！嗶嗶嗶——");
+   fightLog("👮 警察加入亂鬥！專打打得最兇的，吹哨子又丟警棍，打倒他要被開罰單！");
+ }else if(type==="collector"){
+   var ctier=debtTier();
+   var mate=(F.collectorRoster&&F.collectorRoster[F.collectorSpawned||0])||{name:"討債小弟",face:"😎"};
+   F.collectorSpawned=(F.collectorSpawned||0)+1;
+   f=mkFighter(x,false,0,"#111111",mate.face,mate.name,enemyPower(F.mode,"家豪",collectorScale()+(mate.boss?.3:0)));
+   f.isCollector=true;
+   banner(mate.boss?"🕶️ "+mate.name+"帶隊衝進來了！":"🕶️ "+mate.name+"衝進來幫大哥了！");
+   fightLog("🕶️ 討債集團 Lv."+ctier+"，負債 $"+debtNow().toLocaleString()+"，"+f.name+"專打師傅！"+(F.collectorQueue>0?"後面還有 "+F.collectorQueue+" 人！":"")+"被打死直接 Game Over！");
+ }else{
+   var help=Math.random()<.5;
+   f=mkFighter(x,false,0,"#ef6aa5","👩‍🍳","老闆娘",enemyPower(F.mode,"國強",1.1));
+   f.isBossLady=true;
+   if(help)f.team="p";
+   banner("🍳 老闆娘登場！");
+   fightLog(help?"👩‍🍳 老闆娘拿著平底鍋站師傅這邊：「誰敢欺負我家師傅！」"
+                :"👩‍🍳 老闆娘拿著雞毛撢子站客人那邊：「你又在店裡打架！看我怎麼修理你！」");
+ }
+ f.hp=f.maxHp=f.pw.hp;
+ F.fighters.push(f);
+ if(f.team==="e")F.enemyCount++;
+ F.time+=15;
+ sfx("crit");spawnParticles(f.x,f.y-80,["💨","⭐","✨"],8);
+ updateFightHud();
+}
+function dropWeapon(){
+ if(!F||F.over||F.weaponDrop)return;
+ var w=pick(WEAPONS);
+ F.weaponDrop={x:rnd(70,ARENA_W-70),w:w};
+ banner(w.i+" 武器掉落："+w.n+"！");
+ fightLog("⚔️ 地上掉了一把"+w.i+" "+w.n+"（攻擊 ×"+w.mul+"，耐久 "+w.dur+"）！師傅和敵人都能撿，快搶！");
+ spawnParticles(F.weaponDrop.x,GROUND-30,["✨","⭐",w.i],7);
+ sfx("ok");
+}
+function checkWeaponPickup(){
+ if(!F||!F.weaponDrop)return;
+ var drop=F.weaponDrop;
+ for(var i=0;i<F.fighters.length;i++){
+   var f=F.fighters[i];
+   if(f.dead||f.weapon||f.y<GROUND-24)continue;
+   if(Math.abs(f.x-drop.x)<38){
+     f.weapon={id:drop.w.id,n:drop.w.n,i:drop.w.i,mul:drop.w.mul,range:drop.w.range,uses:drop.w.dur};
+     F.weaponDrop=null;
+     F.weaponAt=Math.random()<.55?F.t+rnd(9,15):0;
+     banner(f.weapon.i+" "+f.name+" 撿到"+f.weapon.n+"！");
+     fightLog(f.weapon.i+" "+f.name+" 撿到"+f.weapon.n+"！攻擊 ×"+f.weapon.mul+"，耐久 "+f.weapon.uses+" 下，用完就壞！");
+     dmgNum(f.x,f.y-122,f.weapon.i+" "+f.weapon.n+"！","#e8930c");
+     sfx("crit");updateFightHud();
+     return;
+   }
+ }
 }
 function fightLater(delay,fn){if(F)F.events.push({at:F.t+delay,fn:fn})}
 function banner(txt){
@@ -1505,19 +2598,26 @@ function dmgNum(x,y,txt,color){
 function doAttack(att,foe,type){
  if(!F||F.over||att.dead||att.cd>0||att.hurtT>0||att.stunT>0||att.fallT>0)return false;
  var a=ATTACKS[type];
- att.cd=a.cd*(att.isPlayer?.92:att.pw.cdMul);att.atkAnim={type:type,t:0,dur:a.dur};att.blocking=false;
+ var wpn=att.weapon||null;
+ att.cd=a.cd*(att.isPlayer?.92*(hasShop("mouse")?.77:1):att.pw.cdMul);
+ att.atkAnim={type:wpn?"weapon":type,t:0,dur:a.dur};att.blocking=false;
+ if(wpn){
+   wpn.uses--;
+   if(wpn.uses<=0){att.weapon=null;fightLog("💥 "+att.name+" 的"+wpn.n+" 打壞了！");}
+ }
  if(att.isPlayer)F.hits++;
  sfx("hit");
- fightLater(a.startup*(att.isPlayer?1:att.pw.startupMul),function(){
+ fightLater(a.startup*(att.isPlayer?(hasShop("mouse")?.77:1):att.pw.startupMul),function(){
    if(!F||F.over||foe.dead)return;
    var dist=Math.abs(foe.x-att.x);
    var foeAir=GROUND-foe.y;
    var attAir=GROUND-att.y;
-   if(dist>a.range+14)return;                       /* 打空 */
+   if(dist>a.range+(wpn?wpn.range:0)+14)return;    /* 打空（武器範圍更長） */
    if(foeAir>74&&type!=="kick")return;              /* 對方跳太高，輕重拳打不到 */
    if(attAir>74&&foeAir<20&&type!=="kick")return;
    var dmg=rnd(a.dmg[0],a.dmg[1]);
    if(att.isPlayer)dmg*=playerDmgMul();else dmg*=att.pw.atk*((att===F.enemy&&F.enraged)?1.24:1);
+   if(wpn)dmg*=wpn.mul; /* 武器攻擊力大增 */
    var crit=Math.random()<(att.isPlayer?.12:.075);
    if(crit)dmg*=att.isPlayer?1.5:1.35;
    applyHit(att,foe,dmg,a.kb,a.hurt,crit,type);
@@ -1532,7 +2632,7 @@ function applyHit(att,foe,dmg,kb,hurt,crit,label){
    if(foe.isPlayer&&G.upgrades.armor)dmg*=.7;
    var chip=Math.max(1,Math.round(dmg*.12));
    foe.hp-=chip;foe.vx=dir*kb*.35;
-   foe.energy=clamp(foe.energy+(foe.isPlayer?10:6),0,100);att.energy=clamp(att.energy+(att.isPlayer?8:4),0,100);
+   foe.energy=clamp(foe.energy+(foe.isPlayer?10*shopEnMul():6),0,100);att.energy=clamp(att.energy+(att.isPlayer?8*shopEnMul():4),0,100);
    spawnParticles(foe.x-dir*26,foe.y-62,["🛡️","✨"],3);
    dmgNum(foe.x,foe.y-112,"格擋 -"+chip,"#12a594");
    beep(340,.08,"square",.1);
@@ -1542,8 +2642,8 @@ function applyHit(att,foe,dmg,kb,hurt,crit,label){
    dmg=Math.round(dmg);
    foe.hp-=dmg;foe.vx=dir*kb;foe.hurtT=Math.max(foe.hurtT,hurt);
    if(foe.y<GROUND-4)foe.vy=Math.min(foe.vy,-160);
-   att.energy=clamp(att.energy+(ATTACKS[label]?ATTACKS[label].en:14)*(att.isPlayer?1.35:.8),0,100);
-   foe.energy=clamp(foe.energy+(foe.isPlayer?12:7),0,100);
+   att.energy=clamp(att.energy+(ATTACKS[label]?ATTACKS[label].en:14)*(att.isPlayer?1.35*shopEnMul():.8),0,100);
+   foe.energy=clamp(foe.energy+(foe.isPlayer?12*shopEnMul():7),0,100);
    spawnParticles(foe.x,foe.y-70,crit?["💥","⭐","🌟"]:["💥","⭐"],crit?7:4);
    dmgNum(foe.x,foe.y-116,(crit?"暴擊 ":"")+"-"+dmg,att.isPlayer?"#d92b20":"#7a1020");
    sfx(crit?"crit":"hit");
@@ -1551,7 +2651,8 @@ function applyHit(att,foe,dmg,kb,hurt,crit,label){
    /* 連擊 */
    var side=att.isPlayer?"p":"e";
    if(F.comboSide===side&&F.t<F.comboUntil)F.comboCount++;else{F.comboSide=side;F.comboCount=1}
-   F.comboUntil=F.t+1.6;
+   F.comboUntil=F.t+((att.isPlayer&&hasShop("keyboard"))?2.6:1.6);
+   if(att.isPlayer&&hasShop("keyboard")&&F.comboCount>=2)att.energy=clamp(att.energy+9,0,100);
    if(F.comboCount>=2){
      var cd=$("comboDisp");
      cd.textContent=F.comboCount+" HIT!";
@@ -1559,8 +2660,8 @@ function applyHit(att,foe,dmg,kb,hurt,crit,label){
      cd.className="on pop";
    }
    if(foe===F.enemy&&!F.enraged&&foe.hp>0&&foe.hp<foe.maxHp*.35){
-     F.enraged=true;banner("🔥 "+G.cust.name+" 爆氣了！");
-     fightLog("🔥 客人爆氣！速度和攻擊都變強了！");sfx("bad");
+     F.enraged=true;banner("🔥 "+foe.name+" 爆氣了！");
+     fightLog("🔥 "+foe.name+" 爆氣！速度和攻擊都變強了！");sfx("bad");
    }
  }
  updateFightHud();
@@ -1570,8 +2671,37 @@ function handleDown(att,foe){
  if(foe.dead)return;
  foe.dead=true;
  spawnParticles(foe.x,foe.y-80,["⭐","💫","💥"],10);
- if(foe.isPlayer){koFinish(false);return;}
- if(aliveEnemies().length===0){koFinish(true);return;}
+ if(foe.isPlayer){
+   if(att&&att.isCollector)F.killedByCollector=true;
+   F.deathCause=!att?{type:"hazard",name:"",title:"🍌 滑倒身亡的師傅",line:"師傅踩到陷阱滑倒，血量歸零"}
+     :att.isCollector?{type:"collector",name:att.name,title:"💀 負債師傅",line:"師傅被討債集團打死，負債未清"}
+     :att.isPolice?{type:"police",name:"警察",title:"🚓 被警察扁死的師傅",line:"師傅被警察打死，妨礙公務的代價"}
+     :att.isBossLady?{type:"bosslady",name:"老闆娘",title:"🍳 被老闆娘修理的師傅",line:"師傅被老闆娘打死，今晚沒晚餐了"}
+     :{type:"customer",name:att.name,title:"🥊 被"+att.name+"扁死的師傅",line:"師傅被"+att.name+"打死，血量歸零"};
+   koFinish(false);return;
+ }
+ if(foe.isPolice&&att&&att.isPlayer){
+   var wasDebt=debtNow()>0;
+   G.wallet-=800;updateDebtPeak();syncDebtMode();G.rep=clamp(G.rep-1,0,5);
+   ach("police","打倒警察被開罰單，扁人有代價");
+   fightLog("🚓 打倒警察了！罰單 $800、名聲下降"+(debtNow()>0?"，負債變 $"+debtNow().toLocaleString():"")+"！"
+     +(!wasDebt&&debtNow()>0&&F.mode!=="debt"?"🕶️ 討債集團已經在門口等了，這場打完就衝進來討債！":""));
+   sfx("bad");
+ }
+ if(foe.isCollector&&att&&att.isPlayer&&debtNow()>0){
+   /* 打趴單個討債成員不減債：整場打贏總共只減 $100，負債不會因此歸零 */
+   fightLog("🕶️ "+foe.name+"被打趴了！負債還是 $"+debtNow().toLocaleString()+"，整團打贏也只減 $100，繼續扁！");
+ }
+ if(foe.isBossLady)fightLog("🍳 老闆娘倒下了……店裡一片寂靜，今晚沒晚餐吃了");
+ if(aliveEnemies().filter(function(f){return !f.isPolice}).length===0){
+   if(F.collectorQueue>0&&debtNow()>0){
+     F.collectorAt=Math.min(F.collectorAt||1e9,F.t+1.2);
+     banner("🕶️ 大哥倒了，小弟衝進來了！");
+     fightLog("🕶️ 討債集團還沒打完！小弟 "+F.collectorQueue+" 人馬上衝進來幫大哥報仇！");
+     sfx("bad");updateFightHud();return;
+   }
+   koFinish(true);return;
+ }
  banner("💥 "+foe.name+" 被打趴了！");
  fightLog("💥 "+foe.name+" 倒下了！還剩 "+aliveEnemies().length+" 個敵人，繼續扁！");
  sfx("crit");updateFightHud();
@@ -1637,8 +2767,8 @@ function doSkill(att,foe){
      fightLog("🛞 輪胎滾滾衝撞！跳起來才躲得掉！");
    }
  }else{
-   var emo=att.name==="家豪"?"📦":att.name==="老闆娘"?"🍳":pick(["⛑️","🧋","🍱","👟"]);
-   banner(emo+" "+att.name+" 丟東西了！");sfx("crit");
+   var emo=att.isPolice?"🏏":att.isCollector?"🍾":att.isBossLady?pick(["🍳","🪶"]):att.name==="家豪"?"📦":pick(["⛑️","🧋","🍱","👟"]);
+   banner(att.isPolice?"👮 警察丟警棍！嗶嗶嗶——":att.isCollector?"🕶️ 討債集團丟酒瓶！":att.isBossLady?(emo==="🍳"?"🍳 老闆娘的平底鍋！":"🪶 老闆娘的雞毛撢子！"):emo+" "+att.name+" 丟東西了！");sfx("crit");
    F.projectiles.push({x:att.x+dir*30,y:att.y-74,vx:dir*390,owner:"e",att:att,type:"throw",emoji:emo,dmg:12*att.pw.atk,kb:230,r:20,spin:0});
  }
  updateFightHud();
@@ -1653,11 +2783,23 @@ function aiThink(e,dt){
  e.nextThink-=dt;
  if(e.nextThink>0)return;
  e.nextThink=e.pw.think*rnd(.85,1.3)*((e===F.enemy&&F.enraged)?.8:1);
+ if(F.weaponDrop&&!e.weapon&&!e.dead&&e.hurtT<=0&&Math.random()<.75){
+   e.aiMove=F.weaponDrop.x>=e.x?1:-1;e.aiBlockT=0;e.aiCrouchT=0;return;
+ }
  if(e.dead||e.hurtT>0||e.stunT>0||e.fallT>0)return;
- /* 選目標：多半打師傅，混戰時有機會打別的客人 */
- var others=F.fighters.filter(function(f){return f!==e&&!f.dead&&!f.isPlayer});
- if(others.length&&Math.random()<.32)e.target=pick(others);
- else e.target=F.player;
+ /* 選目標：討債專打師傅；老闆娘幫忙時打客人；警察壓制打得最兇的；其他多半打師傅 */
+ if(e.isCollector)e.target=F.player;
+ else if(e.team==="p"){
+   var foes=aliveEnemies();
+   e.target=foes.length?foes.sort(function(a,b){return Math.abs(a.x-e.x)-Math.abs(b.x-e.x)})[0]:F.player;
+ }else if(e.isPolice){
+   var cands=F.fighters.filter(function(f){return f!==e&&!f.dead});
+   e.target=cands.sort(function(a,b){return (b.hp/b.maxHp)-(a.hp/a.maxHp)})[0]||F.player;
+ }else{
+   var others=F.fighters.filter(function(f){return f!==e&&!f.dead&&!f.isPlayer&&f.team==="e"});
+   if(others.length&&Math.random()<.32)e.target=pick(others);
+   else e.target=F.player;
+ }
  var p=e.target;
  if(!p||p.dead){e.aiMove=0;return;}
  var dist=Math.abs(p.x-e.x),dir=p.x>=e.x?1:-1;
@@ -1682,7 +2824,7 @@ function aiThink(e,dt){
      var type=dist>70?"kick":pick(["light","light","heavy","kick"]);
      doAttack(e,p,type);
      /* 連招：Boss/爆氣有機會追打 */
-     var followChance=e.pw.boss?.26+G.custIdx*.036:((e===F.enemy&&F.enraged)?.21:.09+G.custIdx*.008);
+     var followChance=(e.pw.boss?.26+G.custIdx*.036:((e===F.enemy&&F.enraged)?.21:.09+G.custIdx*.008))+((e.pw.anger||0)/100*.35);
      if(Math.random()<followChance)
        fightLater(.4,function(){if(!F.over&&!p.dead&&Math.abs(p.x-e.x)<92)doAttack(e,p,pick(["light","kick"]))});
      e.aiMove=0;
@@ -1725,7 +2867,7 @@ function updateFighter(f,foe,moveIntent,dt){
    if(f.y>=GROUND){f.y=GROUND;f.vy=0;spawnParticles(f.x,GROUND,["💨"],2);}
  }
  f.x=clamp(f.x,34,ARENA_W-34);
- f.energy=clamp(f.energy+dt*(f.isPlayer?(G.upgrades.drink?6.5:3.6):f.pw.enRegen),0,100);
+ f.energy=clamp(f.energy+dt*(f.isPlayer?(G.upgrades.drink?6.5:3.6)*shopEnMul():f.pw.enRegen),0,100);
 }
 /* ----- 格鬥突發狀況 ----- */
 function fightSuddenEvent(){
@@ -1738,8 +2880,8 @@ function fightSuddenEvent(){
    banner("👮 警察巡邏！");fightLog("👮 警察經過！所有人假裝沒事，停手 1 秒……");
    F.fighters.forEach(function(f){if(!f.dead){f.stunT=Math.max(f.stunT,1);f.aiMove=0}});
  }else if(ev==="chicken"){
-   banner("🍗 老闆娘丟雞腿！");fightLog("🍗 老闆娘丟來雞腿，師傅補血 +18！");
-   F.player.hp=clamp(F.player.hp+18,0,F.player.maxHp);
+   banner("🍗 老闆娘丟雞腿！");fightLog("🍗 老闆娘丟來雞腿，師傅能量 +20！（血量還是要買回血道具才會回）");
+   F.player.energy=clamp(F.player.energy+20,0,100);
    spawnParticles(F.player.x,F.player.y-90,["🍗","✨"],5);sfx("ok");
  }else if(ev==="banana"){
    var bx=rnd(70,ARENA_W-70);
@@ -1767,12 +2909,23 @@ function updateFight(dt){
  if(F.over)return;
  /* 格鬥突發狀況 */
  if(F.t>=F.nextEventAt){F.nextEventAt=F.t+rnd(11,16);fightSuddenEvent();}
+ if(F.policeAt&&F.t>=F.policeAt){F.policeAt=0;spawnJoiner("police");}
+ if(F.collectorAt&&F.t>=F.collectorAt){
+   F.collectorAt=0;
+   if(debtNow()>0&&F.collectorQueue>0){F.collectorQueue--;spawnJoiner("collector");
+     if(F.collectorQueue>0)F.collectorAt=F.t+rnd(4,7);}
+   else F.collectorQueue=0;
+ }
+ if(F.bossLadyAt&&F.t>=F.bossLadyAt){F.bossLadyAt=0;spawnJoiner("bosslady");}
+ if(F.weaponAt&&F.t>=F.weaponAt){F.weaponAt=0;dropWeapon();}
+ checkWeaponPickup();
  F.time-=dt;
  if(F.time<=0){
    F.time=0;updateFightHud();
    var pf=F.player.hp/F.player.maxHp;
    var alive=aliveEnemies();
-   var ef=alive.length?alive.reduce(function(sum,f){return sum+f.hp/f.maxHp},0)/alive.length:0;
+   var queued=debtNow()>0?F.collectorQueue:0;
+   var ef=(alive.length+queued)?(alive.reduce(function(sum,f){return sum+f.hp/f.maxHp},0)+queued)/(alive.length+queued):0;
    banner("⏰ 時間到！");
    koFinish(pf>=ef,true);return;
  }
@@ -1810,7 +2963,7 @@ function updateFight(dt){
    var att=pr.att;
    var cands=F.fighters.filter(function(f){
      if(f===att||f.dead)return false;
-     if(att.isPlayer&&f.team!=="e")return false;
+     if(att.team==="p"&&f.team==="p")return false;
      return Math.abs(pr.x-f.x)<pr.r+16&&pr.y>f.y-104&&pr.y<f.y+6;
    }).sort(function(x,y){return Math.abs(pr.x-x.x)-Math.abs(pr.x-y.x)});
    var target=cands[0];
@@ -1848,7 +3001,7 @@ function updateFight(dt){
      dmgNum(victim.x,victim.y-116,"滑倒！-6","#d92b20");
      fightLog("🤣 "+victim.name+" 踩到"+(hz.banana?"香蕉皮":"油漬")+"滑倒了！");
      sfx("crit");updateFightHud();
-     if(victim.hp<=0){victim.hp=0;handleDown(F.player,victim);}
+     if(victim.hp<=0){victim.hp=0;handleDown(hz.except||null,victim);}
      return false;
    }
    return true;
@@ -1856,8 +3009,27 @@ function updateFight(dt){
  if(F.comboCount>=2&&F.t>F.comboUntil){F.comboCount=0;$("comboDisp").className="";}
  updateFightHud();
 }
+function renderExtraHud(){
+ var extras=F.fighters.filter(function(f){return !f.isPlayer&&f!==F.enemy});
+ var eh=$("extraHud");
+ if(extras.length){
+   eh.className="on";
+   var ehHTML=extras.map(function(f){
+     return '<div class="extraFighter'+(f.dead?" dead":"")+'">'+f.faceEmoji+" "+f.name+(f.team==="p"?"（幫你）":"")+(f.weapon?" "+f.weapon.i+"×"+f.weapon.uses:"")+(f.dead?" 💀":"")+
+       '<div class="hpOuter"><div class="hpInner" style="width:'+clamp(f.hp/f.maxHp*100,0,100)+'%"></div></div></div>';
+   }).join("");
+   if(eh._html!==ehHTML){eh._html=ehHTML;eh.innerHTML=ehHTML;}
+ }else{eh.className="";eh.innerHTML="";eh._html="";}
+}
 function updateFightHud(){
  if(!F)return;
+ renderExtraHud();
+ G.playerHp=clamp(Math.ceil(F.player.hp),0,F.player.maxHp);
+ if(updateFightHud._php!==G.playerHp){updateFightHud._php=G.playerHp;
+   $("playerHpFill").style.width=clamp(G.playerHp/F.player.maxHp*100,0,100)+"%";
+   $("playerHpNum").textContent=G.playerHp+"/"+F.player.maxHp+(G.playerHp/F.player.maxHp<=.3?" ⚠️":"");
+   var tagEl=$("powerTag");tagEl.textContent=tagEl.textContent.replace(/師傅 \d+\/\d+/,"師傅 "+G.playerHp+"/"+F.player.maxHp);
+ }
  $("playerHpBar").style.width=clamp(F.player.hp/F.player.maxHp*100,0,100)+"%";
  $("enemyHpBar").style.width=clamp(F.enemy.hp/F.enemy.maxHp*100,0,100)+"%";
  var pe=$("playerEnBar"),ee=$("enemyEnBar");
@@ -1894,6 +3066,14 @@ function drawArena(){
    ctx.fillStyle="#222c";ctx.beginPath();ctx.ellipse(hz.x,GROUND+3,34,7,0,0,7);ctx.fill();
    ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText(hz.banana?"🍌":"🛢️",hz.x,GROUND-2);
  });
+ if(F.weaponDrop){
+   var wd=F.weaponDrop,bounce=Math.abs(Math.sin(F.t*5))*7;
+   ctx.fillStyle="#ffc40088";ctx.beginPath();ctx.ellipse(wd.x,GROUND+3,30,8,0,0,7);ctx.fill();
+   ctx.font="34px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(wd.w.i,wd.x,GROUND-22-bounce);
+   ctx.font="900 13px sans-serif";ctx.fillStyle="#7a1d12";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+   ctx.strokeText(wd.w.n+" 快撿！",wd.x,GROUND-52-bounce);ctx.fillText(wd.w.n+" 快撿！",wd.x,GROUND-52-bounce);
+ }
  F.fighters.filter(function(f){return !f.isPlayer}).forEach(function(f){drawFighter(ctx,f)});
  drawFighter(ctx,F.player);
  if(F.t<F.blackoutUntil){ctx.fillStyle="#000a";ctx.fillRect(0,0,480,270);
@@ -1965,9 +3145,9 @@ function drawFighter(ctx,f){
    ctx.fillRect(8,headY-9,17,5);}
  /* 前手/出拳 */
  var punch=0,fistR=8;
- if(f.atkAnim&&(f.atkAnim.type==="light"||f.atkAnim.type==="heavy")){
+ if(f.atkAnim&&(f.atkAnim.type==="light"||f.atkAnim.type==="heavy"||f.atkAnim.type==="weapon")){
    var pr=Math.sin(Math.PI*clamp(f.atkAnim.t/f.atkAnim.dur,0,1));
-   punch=pr*(f.atkAnim.type==="heavy"?40:32);
+   punch=pr*(f.atkAnim.type==="weapon"?46:f.atkAnim.type==="heavy"?40:32);
    fistR=f.atkAnim.type==="heavy"?12:9;
  }
  ctx.strokeStyle="#f2c29b";ctx.lineWidth=10;
@@ -1975,6 +3155,14 @@ function drawFighter(ctx,f){
  ctx.fillStyle=f.isPlayer&&G.upgrades.glove?"#d92b20":"#f2c29b";
  ctx.strokeStyle="#111";ctx.lineWidth=2.5;
  ctx.beginPath();ctx.arc(23+punch,shY+14-(punch?2:9),fistR,0,7);ctx.fill();ctx.stroke();
+ if(f.weapon){
+   var swing=f.atkAnim&&f.atkAnim.type==="weapon"?Math.sin(Math.PI*clamp(f.atkAnim.t/f.atkAnim.dur,0,1))*1.5-.5:-.35;
+   ctx.save();ctx.translate(26+punch,shY+12-(punch?2:9));ctx.rotate(swing);
+   ctx.font="30px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(f.weapon.i,10,-8);ctx.restore();
+   ctx.font="900 11px sans-serif";ctx.fillStyle="#7a1d12";ctx.strokeStyle="#fff";ctx.lineWidth=3;
+   ctx.strokeText(f.weapon.n+" ×"+f.weapon.uses,0,headY-34);ctx.fillText(f.weapon.n+" ×"+f.weapon.uses,0,headY-34);
+ }
  /* 格擋盾 */
  if(f.blocking){
    ctx.strokeStyle="#12a594";ctx.lineWidth=5;
@@ -2000,48 +3188,134 @@ function koFinish(playerWon,timeout){
  INPUT={left:false,right:false,crouch:false,block:false};
  $("koDisp").textContent=timeout?(playerWon?"判定勝!":"判定負"):"K.O.!";
  $("koDisp").className="on";
- fightLog(playerWon?(F.mode==="rage"?"🏆 "+G.cust.name+" 被打到冷靜了，乖乖回來等修車付錢！":(F.enemyCount>1?"🏆 混戰全勝！"+F.enemyCount+" 個人全被扁飛，乖乖付錢！":"🏆 "+G.cust.name+" 被扁飛了！乖乖付錢！")):"😵 師傅被打趴了……");
+ fightLog(!playerWon&&F.player.hp<=0?"💀 "+(F.deathCause?F.deathCause.line:"師傅血量歸零")+"……Game Over！"
+   :playerWon&&F.mode==="debt"?"🏆 討債集團被打跑了！負債只減 $100、賒帳額度重置可再賒一樣，繼續修車還錢！"
+   :playerWon?(F.mode==="rage"?"🏆 "+G.cust.name+" 被打到冷靜了，乖乖回來等修車付錢！":(F.enemyCount>1?"🏆 混戰全勝！"+F.enemyCount+" 個人全被扁飛，乖乖付錢！":"🏆 "+G.cust.name+" 被扁飛了！乖乖付錢！"))
+   :timeout&&F.mode==="debt"?"😵 判定負，但師傅還活著！負債照欠，按「繼續修車」回去修車還錢！"
+   :timeout?"😵 判定負，但師傅還活著……賠醫藥費，買回血道具（沒錢可賒帳）再戰！"
+   :"😵 師傅被打趴了……");
  if(playerWon){sfx("coin");spawnParticles(F.enemy.x,F.enemy.y-80,["⭐","💰","✨"],14);}
  else sfx("bad");
  updateFightHud();
+ if(F.mode==="debt"&&F.player.hp>0){
+   /* 討債扁完不自動跳、也不進結算商店：停在格鬥畫面，
+      等玩家按「繼續修車」才直接回修車畫面繼續 */
+   fightContinueWin=playerWon;
+   var cb=$("fightContinueBtn");
+   cb.textContent="▶ 繼續修車";
+   cb.classList.add("on");
+   $("fightCard").classList.add("awaitContinue");
+   try{cb.focus({preventScroll:true})}catch(e){}
+   return;
+ }
  setTimeout(function(){endFight(playerWon)},1750);
+}
+$("fightContinueBtn").onclick=function(){
+ if(fightContinueWin===null||!F)return;
+ var win=fightContinueWin;fightContinueWin=null;
+ $("fightContinueBtn").classList.remove("on");
+ $("fightCard").classList.remove("awaitContinue");
+ endFight(win);
+};
+/* 討債打完直接繼續修車：不進結算商店、沒有買道具環節。
+   中途被討債打斷的客人繼續修；結算後被討債的直接接下一位客人修車 */
+function resumeRepairAfterDebt(win,relief,quota){
+ var fromSettle=G.debtFightFromSettle;
+ G.debtFightFromSettle=false;
+ G.debtGangPending=false;G.debtGangForce=false;G.debtGangShowing=false;G.gangAmbushAt=0;
+ clearTimeout(G.debtGangTimer);clearTimeout(G.gangAutoTimer);$("gangOv").classList.remove("on");
+ var nb=$("nextBtn");nb.disabled=false;nb.textContent="下一位 ➜"; /* 結算按鈕狀態一併復原，不留停用 */
+ $("resultOv").classList.remove("on");
+ var msg=win
+   ?"🏆 打贏討債集團！負債只減 $"+relief.toLocaleString()+"，還剩 $"+debtNow().toLocaleString()+"，賒帳額度重置 $"+quota.toLocaleString()+"，直接繼續修車還錢！"
+   :"😵 討債格鬥判定負，但師傅還活著！負債 $"+debtNow().toLocaleString()+" 照欠、額度沒重置，直接繼續修車還錢！";
+ if(fromSettle){
+   G.first=false;G.custIdx++;
+   if(debtNow()>=8000){G.earlyClose=true;dayEnd();return;}
+   if(G.custIdx>=10){dayEnd();return;}
+   nextCustomer();
+   showToast(msg,3600);
+ }else{
+   if(win){G.sat=clamp(Math.max(G.sat,40),0,70);G.mood=55;}
+   G.patience=Math.max(G.patience,G.patienceMax*(win?.5:.4));
+   G.nextDemandIn=Math.max(G.nextDemandIn,10);
+   G.phase="repair";
+   say(win?"討債集團被你打跑了……師傅你欠的錢還是要還喔，負債還剩 $"+debtNow().toLocaleString()
+          :"討債集團先撤了……師傅你欠的 $"+debtNow().toLocaleString()+" 還是要還喔");
+   floatTxt(win?"🏆 打贏討債集團！繼續修車":"😵 討債集團先撤了，繼續修車",8,6,win?"#0b6b4f":"#d92b20");
+   renderAll();startTimer();
+   showToast(msg,3600);
+ }
+ sfx(win?"coin":"bad");
 }
 function endFight(win){
  if(!F)return;
+ /* 血量歸零直接 Game Over，不留 1 滴血；判定負但血還在才活著賠醫藥費 */
+ var playerDead=F.player.hp<=0;
+ G.playerHp=playerDead?0:clamp(Math.ceil(F.player.hp),0,F.player.maxHp);
  cancelAnimationFrame(F.raf);
- var mode=F.mode,pw=F.pw,meleeN=F.enemyCount;
+ var mode=F.mode,pw=F.pw,meleeN=F.enemyCount,deathCause=F.deathCause;
+ var gangFought=mode==="debt"||(F.collectorIntruded&&F.collectorSpawned>0);
+ if(gangFought&&mode!=="debt")G.gangJustFought=true;
  if(win){
    G.fightWins++;ach("fight1","師傅防衛戰勝利");
    if(G.fightWins>=3)ach("fight3","三戰三勝，黑手拳王");
-   if(pw.boss)ach("bossWin","擊敗 Boss 級客人："+G.cust.name);
+   if(pw.boss&&mode!=="debt")ach("bossWin","擊敗 Boss 級客人："+G.cust.name);
    if(meleeN>1)ach("meleeWin","多方混戰獲勝，師傅 vs "+meleeN+" 人");
    if(F.comboCount>=6&&F.comboSide==="p")ach("comboHit","格鬥打出 6 HIT 連擊");
  }
  $("fightOv").classList.remove("on");
- var bonus=Math.round(((pw.boss?1050:420)+pw.lv*85)*(1+.8*(meleeN-1)));
+ var anger=pw.anger||0;
+ /* 打贏越生氣的客人，獎勵越高（怒氣 +30% → 獎勵 +30%） */
+ var bonus=Math.round(((pw.boss?1050:420)+pw.lv*85)*(1+.8*(meleeN-1))*(1+anger/100));
+ if(win&&anger>=45)ach("angerWin","打贏怒氣爆表的客人（怒氣 +"+anger+"%）");
  var medical=Math.round(((pw.boss?900:550)+pw.lv*50)*(1+.3*(meleeN-1)));
- if(mode==="rage"){
+ if(playerDead){
+   G.gameOver=true;G.playerHp=0;
+   G.deathCause=deathCause||(mode==="debt"
+     ?{type:"collector",name:"討債集團",title:"💀 負債師傅",line:"師傅被討債集團打死，負債未清"}
+     :{type:"customer",name:G.cust.name,title:"🥊 被"+G.cust.name+"扁死的師傅",line:"師傅被"+G.cust.name+"打死，血量歸零"});
+   ach("death_"+G.deathCause.type,G.deathCause.line+"，Game Over");
+   G.pendingPay=null;G.debtGangPending=false;G.debtGangForce=false;G.debtGangShowing=false;G.debtFightFromSettle=false;
+   clearTimeout(G.debtGangTimer);clearTimeout(G.gangAutoTimer);$("gangOv").classList.remove("on");F=null;
+   $("resultOv").classList.remove("on");$("aokeOv").classList.remove("on");
+   dayEnd();
+   return;
+ }
+ if(mode==="debt"&&win){
+   var relief=Math.min(100,debtNow()); /* 打贏只減 $100，負債不會歸零（欠不到 $100 才減到 0） */
+   if(relief>0)addMoney(relief);
+   var quota=resetCreditQuota();
+   G.debtGrace=true;G.debtGangPending=false;G.debtGangForce=false; /* 可再欠債一次繼續修車 */
+   ach("debtWin","打贏討債集團，負債只減 $100、賒帳額度重置");
+   resumeRepairAfterDebt(true,relief,quota);
+ }else if(mode==="debt"){
+   /* 判定負但血還在：沒被打死就不 Game Over，負債照欠、額度不重置，直接繼續修車 */
+   G.debtGrace=true;G.debtGangPending=false;G.debtGangForce=false;
+   resumeRepairAfterDebt(false,0,0);
+ }else if(mode==="rage"){
    if(win){
      G.rageCalmed=true;G.nearRage=false;G.lowWarned=false;G.nagged=false;
      G.sat=clamp(Math.max(G.sat,35),0,60);G.mood=48;
+     var rageReward=Math.round(anger*6);G.tipBonus+=rageReward;
      G.patience=Math.max(G.patience,G.patienceMax*.45);
      G.nextDemandIn=Math.max(G.nextDemandIn,10);
      G.phase="repair";
      $("face").classList.remove("angry");
-     say("……好啦，我冷靜了。師傅你好好修，修好我付錢，小費就看你表現了");
-     floatTxt("😮‍💨 客人冷靜了，繼續修車！",20,6,"#0b6b4f");
+     say("……好啦，我冷靜了。師傅你好好修，修好我付錢"+(rageReward>0?"，剛才鬧事的賠償金 $"+rageReward+" 我也付":"")+"，小費就看你表現了");
+     floatTxt("😮‍💨 客人冷靜了，繼續修車！"+(rageReward>0?" 賠償金 +$"+rageReward:""),20,6,"#0b6b4f");
      ach("rageWin","打贏爆氣客人，讓他冷靜下來繼續修");
      renderAll();startTimer();
    }else{
      G.lost++;G.cleanStreak=0;G.rep=clamp(G.rep-1,0,5);
-     showResult({price:0,tip:-medical,grade:"C",rageLost:true},"😵 被爆氣客人打趴，賠醫藥費 $"+medical.toLocaleString());
+     showResult({price:0,tip:-medical,grade:"C",rageLost:true},"😵 判定負賠醫藥費 $"+medical.toLocaleString());
    }
  }else if(mode==="aoke"){
    var pay=G.pendingPay||{price:0,tip:0,grade:"B"};
    if(win){pay.tip+=bonus;G.rep=clamp(G.rep+(pw.boss?1:.5),0,5);
-     showResult(pay,"🥊 扁贏"+(meleeN>1?"混戰 "+meleeN+" 人":(pw.boss?" Boss ":"")+"奧客")+"！賠償金 +$"+bonus.toLocaleString());}
+     showResult(pay,"🥊 扁贏"+(meleeN>1?"混戰 "+meleeN+" 人":(pw.boss?" Boss ":"")+"奧客")+"！賠償金 +$"+bonus.toLocaleString()+(anger>0?"（含怒氣 +"+anger+"% 獎勵）":""));}
    else{pay.price=0;pay.tip=-medical;G.rep=clamp(G.rep-1,0,5);
-     showResult(pay,"😵 打輸了，賠醫藥費 $"+medical.toLocaleString());}
+     showResult(pay,"😵 判定負賠醫藥費 $"+medical.toLocaleString());}
  }else{
    G.rep=clamp(G.rep-1,0,5);
    if(win){
@@ -2051,11 +3325,24 @@ function endFight(win){
      showResult({price:scared,tip:-fine,grade:"B"},
        fine?"🚓 客人嚇到付錢跑了，但警察來開罰單 $500":"😱 客人嚇到付錢跑掉，名聲下降");
    }else{
-     showResult({price:0,tip:-medical,grade:"C"},"😵 扁人不成反被扁，賠醫藥費 $"+medical.toLocaleString());
+     showResult({price:0,tip:-medical,grade:"C"},"😵 判定負賠醫藥費 $"+medical.toLocaleString());
    }
    G.served++;
  }
+ if(gangFought){
+   rollGangCount(); /* 下次出現人數重新擲 */
+   if(mode!=="debt"&&debtNow()>0){
+     G.debtGrace=true;G.gangDeferred=false;
+     if(win){var quota2=resetCreditQuota();ach("debtWin","打贏討債集團，賒帳額度重置");
+       showToast("🏆 亂入的討債集團被打跑了！賒帳額度重置 $"+quota2.toLocaleString()+"<br>之後討債集團 "+gangRangeLabel()+"，隨時可能再衝進來！",3400);}
+   }
+ }
  G.pendingPay=null;F=null;
+ if(G.debtGangPending&&G.phase==="repair"&&!G.gameOver){
+   /* 尊重原本擲到的隨機時機，時間到了才出現，不固定模式 */
+   clearTimeout(G.debtGangTimer);
+   G.debtGangTimer=setTimeout(launchDebtGang,Math.max(400,(G.gangAmbushAt||0)-Date.now()));
+ }
 }
 
 /* ----- 操作：觸控 + 鍵盤 ----- */
@@ -2085,6 +3372,10 @@ Array.prototype.forEach.call(document.querySelectorAll(".padBtn"),function(btn){
 document.addEventListener("keydown",function(ev){
  if(!F||!$("fightOv").classList.contains("on"))return;
  var k=ev.key.toLowerCase();
+ if(fightContinueWin!==null){ /* 討債扁完等按繼續：Enter/空白直接按繼續修車 */
+   if(k==="enter"||k===" "){ev.preventDefault();$("fightContinueBtn").click();}
+   return;
+ }
  var map={a:"left",arrowleft:"left",d:"right",arrowright:"right",s:"crouch",arrowdown:"crouch",u:"block",shift:"block"};
  if(map[k]){INPUT[map[k]]=true;ev.preventDefault();return;}
  if(ev.repeat)return;
@@ -2101,6 +3392,7 @@ document.addEventListener("keyup",function(ev){
 });
 $("fightBtn").onclick=function(){
  if(G.phase!=="repair"||G.demand)return;
+ if(gangImminent()){showToast("🕶️ 討債集團就在門口，先面對他們！",2200);return;}
  startFight("voluntary");
 };
 $("aokeFightBtn").onclick=function(){startFight("aoke")};
@@ -2120,6 +3412,8 @@ $("talkBtn").onclick=function(){
 
 /* ---------- 一日結算 ---------- */
 function dayTitle(){
+ if(G.gameOver)return G.deathCause?G.deathCause.title:"💀 戰死機車行的師傅";
+ if(G.earlyClose)return"🏚️ 負債師傅・提早打烊";
  if(G.fights>=3&&G.fightWins>=2)return"🥊 黑手拳王";
  if(G.fights===0&&G.served>=8)return"🕊️ 以德服人";
  if(G.dayIncome>=9000&&G.sCount>=3)return"👑 金牌師傅";
@@ -2130,27 +3424,44 @@ function dayTitle(){
  return"🌱 黑手學徒";
 }
 function dayEnd(){
+ /* 遊戲結束就停在結算畫面：不自動跳回主頁/介紹，也不排任何自動重開，
+    等玩家主動按「再玩一次」才重新開始 */
  G.phase="end";stopTimer();
+ G.debtGangPending=false;G.debtGangForce=false;G.debtGangShowing=false;
+ clearTimeout(G.debtGangTimer);clearTimeout(G.gangAutoTimer);$("gangOv").classList.remove("on");
+ syncDebtMode();
+ $("introOv").classList.remove("on");
+ $("demand").classList.remove("on");G.demand=null;
+ $("toast").classList.remove("on");clearTimeout(toastTimer);
+ $("resultOv").classList.remove("on");$("aokeOv").classList.remove("on");$("fightOv").classList.remove("on");
  $("stage").classList.remove("quake");$("rain").classList.remove("on");$("blackout").classList.remove("on");
  var title=dayTitle();
  $("titleBig").textContent=title;
+ $("dayHead").textContent=G.gameOver?"💀 GAME OVER・"+(G.deathCause?G.deathCause.line:"師傅血量歸零"):G.earlyClose?"🏚️ 負債太高，提早打烊啦！今日稱號":"🌙 打烊啦！今日稱號";
+ $("againBtn").textContent="🔁 再玩一次";
  var achList=Object.keys(G.ach).map(function(k){return G.ach[k]});
+ var ownedNames=SHOP.filter(function(x){return !x.heal&&hasShop(x.id)}).map(function(x){return x.i+" "+x.n});
  $("dayStats").innerHTML=
+   (G.gameOver?"💀 死因：<b>"+(G.deathCause?G.deathCause.line:"師傅血量歸零")+"</b>，撐到第 "+Math.min(G.custIdx+1,10)+" 位客人<br>":"")+
    "💰 今日收入：<b>$"+G.dayIncome.toLocaleString()+"</b><br>"+
    "🔧 修好客人："+G.served+" 位（S 評級 "+G.sCount+" 次）<br>"+
    "😍 心情超好離開："+G.happyCount+" 位<br>"+
    "💨 氣走客人："+G.lost+" 位<br>"+
    "🔥 最高連擊："+G.maxCombo+" 連擊<br>"+
    "🥊 打架："+G.fights+" 次（贏 "+G.fightWins+" 次）<br>"+
+   (ownedNames.length?"🛒 已擁有道具："+ownedNames.join("、")+"（效果持續生效）<br>":"")+
+   (debtNow()>0||(G.debtRepaid||0)>0?"🔴 "+(G.gameOver?"最終負債":"目前負債")+"：<b>$"+debtNow().toLocaleString()+"</b>（已還 $"+(G.debtRepaid||0).toLocaleString()+"，利息 $"+(G.debtInterest||0).toLocaleString()+"，還款進度 "+debtProgress()+"%）<br>":"")+
+   "❤️ 師傅血量："+playerHpNow()+"/"+playerMaxHp()+(G.gameOver?"（血量歸零，Game Over）":playerHpNow()<playerMaxHp()?"（不會自己恢復，明天記得買回血，沒錢可賒帳）":"")+"<br>"+
+   (G.creditUsed?"🔒 賒帳已關閉（已賒一樣，打贏討債重置額度才能再賒）<br>":(G.creditQuota||0)>0?"🕶️ 賒帳額度：<b>$"+(G.creditQuota||0).toLocaleString()+"</b>（只能賒一樣：藥水或裝備）<br>":"")+
    "🎯 每日挑戰："+(G.challengeDone?"✅ 完成":"❌ 未完成")+"（"+G.challenge.n+"）<br>"+
    "🏆 成就（"+achList.length+"）："+(achList.length?achList.join("、"):"還沒有，明天再拚");
- var card=shopCardHTML();var a=$("shopCard2");a.href=card.href;a.innerHTML=card.html;
+ G.dayShop=shopCardHTML();renderDayShop();
  $("copyOk").textContent="";
  $("dayOv").classList.add("on");
  sfx("coin");coinBurst();
 }
 $("copyBtn").onclick=function(){
- var txt="🥊 格鬥機車行\n今日稱號："+dayTitle()+"\n💰 收入 $"+G.dayIncome.toLocaleString()
+ var txt="🥊 格鬥機車行\n"+(G.gameOver?"💀 GAME OVER！"+(G.deathCause?G.deathCause.line:"師傅血量歸零")+"\n":"")+"今日稱號："+dayTitle()+(debtNow()>0?"\n🕶️ 討債集團上門 Lv."+debtTier()+"，負債 $"+debtNow().toLocaleString()+"（還款進度 "+debtProgress()+"%）":"")+"\n💰 收入 $"+G.dayIncome.toLocaleString()
    +"｜修好 "+G.served+" 位客人｜S 評級 "+G.sCount+" 次\n🔥 最高 "+G.maxCombo+" 連擊｜🥊 打架贏 "+G.fightWins+" 次"
    +"\n你來格鬥機車行當師傅，修車兼格鬥，能賺比我多嗎？不爽直接開扁！";
  copyText(txt,
@@ -2158,17 +3469,30 @@ $("copyBtn").onclick=function(){
    function(){$("copyOk").textContent="複製失敗，再按一次試試"});
 };
 $("againBtn").onclick=function(){
- var keep={wallet:G.wallet,upgrades:G.upgrades,ach:G.ach,rep:G.rep,shopIdx:G.shopIdx};
- G=freshState();
- G.wallet=keep.wallet;G.upgrades=keep.upgrades;G.ach=keep.ach;G.rep=keep.rep;G.shopIdx=keep.shopIdx;
+ /* 玩家主動按再玩一次才重開；直接進遊戲，不再出現介紹+開始按鈕 */
+ if(!$("dayOv").classList.contains("on"))return;
+ $("introOv").classList.remove("on");
+ if(G.gameOver){G=freshState();}
+ else{
+   var keep={wallet:G.wallet,upgrades:G.upgrades,shopOwned:G.shopOwned,debtRepaid:G.debtRepaid,debtInterest:G.debtInterest,debtPeak:G.debtPeak,creditQuota:G.creditQuota,creditQuotaMax:G.creditQuotaMax,creditUsed:G.creditUsed,ach:G.ach,rep:G.rep,shopIdx:G.shopIdx,playerHp:playerHpNow()};
+   G=freshState();
+   G.wallet=keep.wallet;G.upgrades=keep.upgrades;G.shopOwned=keep.shopOwned;G.debtRepaid=keep.debtRepaid;G.debtInterest=keep.debtInterest;G.debtPeak=keep.debtPeak;G.creditQuota=keep.creditQuota;G.creditQuotaMax=keep.creditQuotaMax;G.creditUsed=keep.creditUsed;G.ach=keep.ach;G.rep=keep.rep;G.shopIdx=keep.shopIdx;G.playerHp=keep.playerHp;
+ }
  $("dayOv").classList.remove("on");
+ if(debtNow()>0){G.debtModeOn=true;G.debtTierSeen=debtTier();G.debtGrace=true;}
+ syncDebtMode();
  nextCustomer();
 };
 
-/* ---------- 開場：直接進戲 ---------- */
+/* ---------- 開場：先介紹，按開始遊戲才進第一位客人 ---------- */
 G=freshState();
 buildHotspots();
-nextCustomer();
+$("startBtn").onclick=function(){
+ if(!$("introOv").classList.contains("on"))return;
+ $("introOv").classList.remove("on");
+ sfx("engine");
+ nextCustomer();
+};
 </script>
 </body>
 </html>

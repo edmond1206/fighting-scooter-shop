@@ -1,0 +1,2174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>格鬥機車行</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#0b6b4f;--dgreen:#07402f;--yellow:#ffc400;--red:#d92b20;--paper:#fff7e0;--ink:#22201a;--teal:#12a594}
+body{margin:0;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:#173f35;color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;min-height:36px}
+#app{max-width:520px;margin:0 auto;background:linear-gradient(#bfe8dd 0 118px,#e8e0c8 118px 62%,#9a958a 62%);min-height:100dvh;position:relative;overflow:hidden;box-shadow:0 0 40px #0008}
+/* 招牌 */
+#sign{background:var(--green);color:#fff;padding:8px 12px 6px;display:flex;align-items:center;gap:10px;border-bottom:5px solid var(--yellow);position:relative;z-index:5}
+#sign.sway{animation:sway 1.6s ease-in-out infinite;transform-origin:top center}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+#sign h1{margin:0;font-size:22px;letter-spacing:2px;text-shadow:2px 2px 0 #0006;white-space:nowrap}
+#sign .sub{font-size:11px;opacity:.9;line-height:1.3}
+#sign.neon h1{color:#ffe95e;text-shadow:0 0 8px #ff0,0 0 18px #f80}
+#hud{margin-left:auto;text-align:right;font-weight:800;font-size:14px;line-height:1.35;white-space:nowrap}
+#hud .money{color:var(--yellow);font-size:19px}
+#hud .money.bump{animation:bump .45s}
+@keyframes bump{40%{transform:scale(1.35)}}
+/* 新聞跑馬燈 */
+#ticker{background:#111;color:#ffe95e;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;padding:4px 0;position:relative;z-index:5}
+#ticker span{display:inline-block;padding-left:100%;animation:tick 16s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+#eventBar{display:none;background:repeating-linear-gradient(45deg,var(--yellow) 0 16px,#111 16px 32px);padding:5px;position:relative;z-index:5}
+#eventBar div{background:var(--yellow);text-align:center;font-weight:900;font-size:16px;padding:3px;letter-spacing:1px}
+#eventBar.on{display:block;animation:blinkbar .8s steps(2) infinite}
+@keyframes blinkbar{50%{filter:brightness(1.25)}}
+/* 內建瀏覽器提示條：只在 Threads/IG/FB/LINE 等 App 內顯示，不擋遊戲、可關閉 */
+#inappBar{display:none;background:var(--yellow);color:var(--ink);border-bottom:3px solid var(--ink);padding:8px 10px;align-items:flex-start;gap:8px;position:relative;z-index:6}
+#inappBar.on{display:flex}
+#inappBar .inappTxt{flex:1;font-size:14.5px;font-weight:800;line-height:1.45}
+#inappBar .inappTxt b{font-size:16px}
+#inappBar .inappTxt small{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:1px}
+#inappClose{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);font-size:15px;font-weight:900;line-height:1;padding:0;box-shadow:0 2px 0 #0006}
+#inappClose:active{transform:scale(.9)}
+/* 客人 */
+#cust{display:flex;gap:10px;padding:10px 12px 4px;align-items:flex-start;position:relative;z-index:4}
+#face{font-size:42px;line-height:1;background:#fff;border:3px solid var(--ink);border-radius:50%;width:60px;height:60px;display:grid;place-items:center;flex:none;box-shadow:3px 3px 0 #0005}
+#face.angry{animation:shakeX .4s infinite}
+@keyframes shakeX{25%{transform:translateX(-2px) rotate(-3deg)}75%{transform:translateX(2px) rotate(3deg)}}
+#bubble{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 10px;flex:1;position:relative;box-shadow:3px 3px 0 #0005;min-height:60px}
+#bubble:before{content:"";position:absolute;left:-13px;top:26px;border:7px solid transparent;border-right-color:var(--ink)}
+#custName{font-weight:900;font-size:17px}
+#custName .tag{background:var(--red);color:#fff;font-size:11px;padding:1px 7px;border-radius:99px;vertical-align:2px;margin-left:5px}
+#speech{font-size:15px;line-height:1.45;margin-top:2px}
+#bars{padding:6px 12px 0;position:relative;z-index:4}
+.barRow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin:3px 0}
+.bar{flex:1;height:16px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .25s}
+#patienceFill{background:linear-gradient(90deg,#ff5a3c,var(--yellow),#35c759)}
+#satFill{background:#ff7ab8}
+#faceWrap{position:relative;flex:none}
+#face{transition:background .3s}
+#moodBadge{position:absolute;right:-9px;bottom:-9px;font-size:20px;background:#fff;border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;box-shadow:2px 2px 0 #0005}
+#moodFill{background:#8fd14f}
+#moodNum{min-width:98px;font-size:12.5px}
+.barRow b{min-width:44px;text-align:right;font-size:14px}
+#combo{position:absolute;right:14px;top:-4px;font-weight:900;color:var(--red);font-size:20px;text-shadow:1px 1px 0 #fff;transform:rotate(-4deg)}
+#combo.pop{animation:bump .3s}
+/* 舞台/機車 */
+#stage{position:relative;margin:0 8px;height:212px}
+#stage.quake{animation:quake .5s infinite}
+@keyframes quake{20%{transform:translate(-4px,2px) rotate(-.6deg)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-3px) rotate(.6deg)}80%{transform:translate(3px,3px)}}
+#shopDeco{position:absolute;top:2px;left:6px;font-size:20px;letter-spacing:4px;opacity:.95}
+#challenge{position:absolute;top:2px;right:4px;background:#111c;color:#ffe95e;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;z-index:3;text-align:right;line-height:1.4}
+#scooterWrap{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(430px,96%)}
+#scooterWrap.rideIn{animation:rideIn .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rideIn{from{transform:translateX(60%) rotate(2deg)}}
+#scooterWrap.fixed{animation:fixedBounce .6s}
+@keyframes fixedBounce{30%{transform:translateX(-50%) translateY(-12px)}60%{transform:translateX(-50%) translateY(2px)}}
+#lift{display:none;height:14px;background:repeating-linear-gradient(45deg,#f5a623 0 12px,#333 12px 24px);border:2px solid var(--ink);border-radius:4px;margin-top:-6px}
+#lift.on{display:block}
+.hotspot{position:absolute;width:54px;height:44px;margin:-22px 0 0 -27px;background:transparent;border:none;z-index:4;padding:0}
+.hotspot em{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:#111d;color:#fff;font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.hotspot.target:after{content:"";position:absolute;inset:2px;border:4px solid var(--red);border-radius:50%;animation:pulse .7s infinite}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.45}}
+.hotspot.hit{animation:hitPop .35s}
+@keyframes hitPop{40%{transform:scale(1.25)}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}
+.floatTxt{position:absolute;font-weight:900;font-size:22px;color:var(--red);text-shadow:2px 2px 0 #fff;animation:floatUp 1s forwards;white-space:nowrap}
+.coin{position:absolute;font-size:24px;animation:coinFly 1.1s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-64px) rotate(-4deg);opacity:0}}
+@keyframes coinFly{to{transform:translate(var(--dx),var(--dy)) rotate(320deg);opacity:0}}
+#rain{position:absolute;inset:0;pointer-events:none;display:none;background:repeating-linear-gradient(105deg,transparent 0 14px,#7ec8e355 14px 16px);animation:rainMove .35s linear infinite;z-index:2}
+#rain.on{display:block}
+@keyframes rainMove{to{background-position:-30px 60px}}
+#blackout{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 55%,transparent 90px,#000d 220px);z-index:3}
+#blackout.on{display:block}
+/* 步驟 */
+#jobBar{margin:2px 12px 0;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:7px 10px;box-shadow:3px 3px 0 #0005;position:relative;z-index:4}
+#jobTitle{font-weight:900;font-size:16px}
+#jobTitle .price{color:var(--red);float:right}
+#steps{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.step{font-size:12.5px;font-weight:700;background:#fff;border:2px solid #bbb;border-radius:99px;padding:3px 9px;color:#888}
+.step.now{border-color:var(--red);color:var(--red);animation:pulse2 .7s infinite;background:#fff0ee}
+.step.done{border-color:var(--green);color:var(--green);background:#e4f6ee}
+@keyframes pulse2{50%{transform:scale(1.07)}}
+#hint{text-align:center;font-weight:900;font-size:15px;padding:5px 8px 1px;color:#7a1d12;min-height:28px}
+/* 工具列 */
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 12px 6px;position:relative;z-index:4}
+.tool{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:4px 2px 3px;font-size:13px;font-weight:900;box-shadow:0 3px 0 #0006;line-height:1.25}
+.tool .ic{display:block;font-size:23px;line-height:1.15}
+.tool.sel{background:var(--red);color:#fff;transform:translateY(-4px) scale(1.05);box-shadow:0 6px 0 #0006}
+.tool:active{transform:scale(.94)}
+#quiz{display:none;margin:4px 12px 8px;background:#fff;border:3px solid var(--red);border-radius:14px;padding:10px;box-shadow:3px 3px 0 #0005;position:relative;z-index:4}
+#quiz.on{display:block}
+#quizQ{font-weight:900;font-size:15.5px;line-height:1.5;margin-bottom:8px}
+.quizOpt{display:block;width:100%;text-align:left;background:var(--paper);border:3px solid var(--ink);border-radius:11px;padding:9px 12px;margin:6px 0;font-size:15px;font-weight:800;box-shadow:0 3px 0 #0005}
+.quizOpt:active{transform:scale(.98)}
+.quizOpt.wrong{background:#f3d9d7;color:#999;text-decoration:line-through;box-shadow:none}
+/* 客人問題＝強制打斷：全屏對話框聚焦，回答前修車操作全部鎖住（但計時照跑） */
+#demand{position:fixed;inset:0;background:#000b;backdrop-filter:blur(2px);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+#demand.on{display:flex}
+#demandCard{background:#fff3cd;border:4px solid #f5a623;border-radius:18px;max-width:460px;width:100%;max-height:92dvh;overflow-y:auto;padding:16px 14px 12px;box-shadow:6px 6px 0 #0008;animation:demandIn .28s cubic-bezier(.2,1.6,.4,1);outline:none}
+#demandCard.harsh{background:#ffe3de;border-color:var(--red)}
+#demandCard.shake{animation:shakeX .35s 2}
+@keyframes demandIn{from{transform:translateY(-16px) scale(.92);opacity:0}}
+#demandHead{font-weight:900;font-size:19px;text-align:center;color:#7a1d12;line-height:1.35}
+#demandSub{text-align:center;font-size:12.5px;font-weight:800;color:#8a5a00;margin:3px 0 8px}
+#demandCard.harsh #demandSub{color:var(--red)}
+#demandQ{font-weight:900;font-size:17px;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 #0005}
+#demandBar{height:10px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin:9px 0 4px}
+#demandBar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a3c,var(--yellow));transition:width .1s linear}
+#demandTimer{text-align:center;font-size:12.5px;font-weight:900;color:var(--red);margin-bottom:4px}
+.demandMini{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin:3px 0}
+.demandMini .bar{height:13px}
+.demandMini b{min-width:64px;text-align:right}
+.demandOpt{display:block;width:100%;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:11px;padding:10px 12px;margin:6px 0;font-size:15.5px;font-weight:800;box-shadow:0 3px 0 #0005}
+.demandOpt:active{transform:scale(.98)}
+#extraHud{display:none;gap:6px;margin-top:6px}
+#extraHud.on{display:flex}
+.extraFighter{flex:1;background:#0008;border:2px solid #fff6;border-radius:9px;padding:4px 7px;font-size:12px;font-weight:900;text-align:left;min-width:0}
+.extraFighter .hpOuter{height:11px;border-width:2px}
+.extraFighter.dead{opacity:.45;text-decoration:line-through}
+#fightBtn{display:block;margin:2px auto 14px;background:linear-gradient(#ff7a1a,#d92b20);color:#fff;border:3px solid var(--ink);border-radius:99px;font-size:17px;font-weight:900;padding:7px 26px;box-shadow:0 4px 0 #0007;letter-spacing:2px}
+#fightBtn:active{transform:scale(.93)}
+/* 覆蓋層 */
+.overlay{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.on{display:flex}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:18px;max-width:460px;width:100%;max-height:92dvh;overflow-y:auto;padding:18px 16px;text-align:center;box-shadow:6px 6px 0 #0008;position:relative}
+.card h2{margin:2px 0 6px;font-size:26px}
+#grade{font-size:96px;font-weight:900;line-height:1;color:var(--yellow);-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--red);animation:gradeIn .55s cubic-bezier(.2,1.8,.4,1)}
+@keyframes gradeIn{from{transform:scale(.2) rotate(-16deg)}}
+.payLine{font-size:17px;font-weight:800;line-height:1.7}
+.payLine .big{font-size:30px;color:var(--red)}
+.smallBtn{display:inline-block;margin:12px auto 2px;background:var(--green);color:#fff;border:3px solid var(--ink);border-radius:99px;font-size:16px;font-weight:900;padding:8px 30px;box-shadow:0 4px 0 #0007}
+.smallBtn:active{transform:scale(.94)}
+.shopCard{display:block;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;line-height:1.4;text-decoration:none;color:var(--ink);text-align:center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.shopCard .ic{font-size:26px;display:block}
+.shopCard.dayShop{width:calc(50% - 4px);margin:12px auto 0}
+.upgrades{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.upg{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:800;line-height:1.4;position:relative}
+.upg .ic{font-size:26px;display:block}
+.upg:disabled{opacity:.45}
+.upg.owned{background:#e4f6ee;border-color:var(--green);opacity:1}
+.upg .rare{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;border-radius:99px;padding:0 8px;margin-bottom:2px;letter-spacing:1px}
+.upg.r-common .rare{background:#8a8578}
+.upg.r-rare{border-color:#2b7de2;background:#eef5ff}.upg.r-rare .rare{background:#2b7de2}
+.upg.r-epic{border-color:#9b59d0;background:#f7efff;box-shadow:0 0 0 2px #9b59d055}.upg.r-epic .rare{background:#9b59d0}
+.upg.r-legend{border-color:#e8930c;background:linear-gradient(#fff8e1,#ffe9b8);box-shadow:0 0 12px #ffc40088}.upg.r-legend .rare{background:linear-gradient(90deg,#e8930c,#d92b20)}
+.upg .price{font-size:14px;color:var(--red)}
+.upg.deal,.shopCard.deal{animation:dealIn .35s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes dealIn{from{transform:translateY(14px) scale(.85) rotate(-2deg);opacity:0}}
+#shopBar{display:flex;align-items:center;gap:8px;margin-top:14px;background:#111;color:#ffe95e;border:3px solid var(--ink);border-radius:12px;padding:6px 10px}
+#shopBar .shopTitle{font-weight:900;font-size:15px;text-align:left;line-height:1.3}
+#shopBar .shopTitle small{display:block;font-size:11px;color:#fff;opacity:.85;font-weight:700}
+#refreshBtn{margin-left:auto;flex:none;background:linear-gradient(#ff7a1a,#d92b20);color:#fff;border:3px solid #fff;border-radius:99px;font-size:15px;font-weight:900;padding:6px 16px;box-shadow:0 3px 0 #0007;line-height:1.25}
+#refreshBtn small{display:block;font-size:11px;font-weight:800}
+#refreshBtn:active{transform:scale(.93)}
+#refreshBtn:disabled{background:#777;border-color:#bbb;box-shadow:none;opacity:.75}
+/* 打架：2D 格鬥 */
+#fightCard{background:linear-gradient(#2b2b3d,#171724);color:#fff;padding:10px 10px 12px;max-width:560px}
+#fightCard h2{margin:0 0 4px;font-size:20px;color:#ffe95e;text-shadow:2px 2px 0 #d92b20}
+#powerTag{display:inline-block;background:#000;color:#ffe95e;font-weight:900;font-size:12.5px;border-radius:99px;padding:3px 14px;margin:0 0 8px}
+#powerTag.boss{background:var(--red);color:#fff;animation:blinkbar .6s steps(2) infinite}
+#hudFight{display:flex;align-items:flex-start;gap:6px}
+.fighterHud{flex:1;text-align:left}
+.fighterHud.right{text-align:right}
+.fighterHud .fname{font-weight:900;font-size:14px;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}
+.hpOuter{height:20px;background:#400;border:3px solid #fff;border-radius:6px;overflow:hidden;transform:skewX(-12deg)}
+.fighterHud.right .hpOuter{transform:skewX(12deg)}
+.hpInner{height:100%;background:linear-gradient(#ffe95e,#ffb300);transition:width .18s}
+.fighterHud.right .hpInner{margin-left:auto;background:linear-gradient(#ff8a5c,#d92b20)}
+.enOuter{height:10px;background:#222;border:2px solid #888;border-radius:99px;overflow:hidden;margin-top:3px}
+.enInner{height:100%;background:linear-gradient(90deg,#12a594,#35c759);transition:width .15s}
+.fighterHud.right .enInner{margin-left:auto;background:linear-gradient(90deg,#9b59d0,#ef6aa5)}
+.enInner.full{animation:blinkbar .4s steps(2) infinite}
+#fightClock{flex:none;width:52px;height:52px;border-radius:50%;background:#111;border:3px solid var(--yellow);color:#ffe95e;font-weight:900;font-size:21px;display:grid;place-items:center}
+#arenaWrap{position:relative;margin-top:8px;border:3px solid #000;border-radius:12px;overflow:hidden;background:#87ceeb}
+#arena{display:block;width:100%;height:auto;touch-action:none}
+#comboDisp{position:absolute;top:8px;left:10px;font-weight:900;font-size:30px;color:#ffe95e;text-shadow:3px 3px 0 var(--red);transform:rotate(-5deg);opacity:0;pointer-events:none}
+#comboDisp.on{opacity:1}
+#comboDisp.pop{animation:bump .25s}
+#skillBanner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6) rotate(-4deg);background:var(--red);color:#fff;font-weight:900;font-size:26px;padding:6px 22px;border:4px solid #fff;border-radius:12px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:5px 5px 0 #0008;transition:.18s}
+#skillBanner.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
+#koDisp{position:absolute;inset:0;display:none;place-items:center;font-size:110px;font-weight:900;color:#ffe95e;-webkit-text-stroke:4px #111;text-shadow:7px 7px 0 var(--red);pointer-events:none}
+#koDisp.on{display:grid;animation:gradeIn .5s cubic-bezier(.2,1.8,.4,1)}
+#fightLog{font-weight:900;font-size:15px;min-height:24px;margin-top:7px;color:#ffe95e}
+#touchPad{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.padCluster{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.padCluster.atk{grid-template-columns:repeat(3,58px)}
+.padBtn{height:52px;border-radius:14px;border:3px solid #000;background:#fff7e0;font-size:19px;font-weight:900;box-shadow:0 4px 0 #0008;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.padBtn small{display:block;font-size:10.5px;line-height:1}
+.padBtn:active,.padBtn.held{background:var(--yellow);transform:translateY(2px)}
+.padBtn.skill{background:linear-gradient(#ff7a1a,#d92b20);color:#fff;font-size:15px}
+.padBtn.skill.ready{animation:pulse .45s infinite}
+.padBtn:disabled{opacity:.45}
+#keyHint{font-size:11.5px;opacity:.85;margin-top:7px;line-height:1.5}
+@media (max-width:430px){.padCluster{grid-template-columns:repeat(3,46px)}.padCluster.atk{grid-template-columns:repeat(3,52px)}.padBtn{height:48px}#koDisp{font-size:82px}}
+.choiceRow{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.choiceRow button{border:3px solid var(--ink);border-radius:14px;font-size:16px;font-weight:900;padding:10px 18px;background:#fff}
+.choiceRow .red{background:var(--red);color:#fff}
+/* 成就 toast */
+#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%) scale(.6);background:#111;color:#ffe95e;border:3px solid var(--yellow);border-radius:14px;padding:10px 18px;font-weight:900;font-size:16px;z-index:80;opacity:0;pointer-events:none;transition:.25s;text-align:center;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#dayStats{font-size:16px;font-weight:800;line-height:1.9;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 16px;margin:10px 0}
+#titleBig{font-size:40px;font-weight:900;color:var(--red);text-shadow:3px 3px 0 var(--yellow);line-height:1.2}
+@media (max-height:700px){#stage{height:216px}#face{width:58px;height:58px;font-size:42px}#bubble{min-height:58px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="inappBar">
+    <div class="inappTxt">🌐 建議用外部瀏覽器開啟，體驗更好<br><b>點右上角 ⋯ → 用瀏覽器開啟</b><small>商品卡也可以長按複製連結</small></div>
+    <button id="inappClose" aria-label="關閉提示">✕</button>
+  </div>
+  <div id="sign">
+    <div><h1 id="shopName">🥊 格鬥機車行</h1><div class="sub">修車兼格鬥，不爽直接開扁</div></div>
+    <div id="hud"><div class="money" id="hudMoney">💰 $0</div><div id="hudCust">客人 1/10</div><div id="hudRep">⭐⭐⭐</div></div>
+  </div>
+  <div id="ticker"><span id="tickerTxt">即時快訊：格鬥機車行開門營業，修車兼格鬥，不爽直接開扁……</span></div>
+  <div id="eventBar"><div id="eventTxt"></div></div>
+
+  <div id="cust">
+    <div id="faceWrap"><div id="face">😱</div><div id="moodBadge">🙂</div></div>
+    <div id="bubble"><div id="custName"></div><div id="speech"></div></div>
+  </div>
+  <div id="bars">
+    <div id="combo"></div>
+    <div class="barRow">😤 耐心<div class="bar"><i id="patienceFill" style="width:100%"></i></div><b id="patienceNum"></b></div>
+    <div class="barRow">💢 心情<div class="bar"><i id="moodFill" style="width:72%"></i></div><b id="moodNum"></b></div>
+    <div class="barRow">😊 滿意<div class="bar"><i id="satFill" style="width:100%"></i></div><b id="satNum"></b></div>
+  </div>
+
+  <div id="stage">
+    <div id="shopDeco">🛞🔩🧰</div>
+    <div id="challenge"></div>
+    <div id="rain"></div><div id="blackout"></div>
+    <div id="scooterWrap">
+      <svg viewBox="0 0 440 220" width="100%" aria-label="機車">
+        <ellipse cx="220" cy="204" rx="190" ry="10" fill="#0003"/>
+        <!-- 後輪/前輪 -->
+        <circle cx="92" cy="168" r="40" fill="#222"/><circle cx="92" cy="168" r="24" fill="#888"/><circle cx="92" cy="168" r="9" fill="#ddd"/>
+        <circle cx="356" cy="168" r="40" fill="#222"/><circle cx="356" cy="168" r="24" fill="#888"/><circle cx="356" cy="168" r="9" fill="#ddd"/>
+        <!-- 車身 -->
+        <path id="bodyPath" d="M92 168 L120 108 Q126 88 160 86 L238 84 Q268 84 282 104 L306 140 L330 96 Q336 78 356 76 L366 76 L356 168 L330 168 Q322 132 292 128 L180 128 Q150 128 138 168 Z" fill="#e23b3b" stroke="#222" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M300 92 L340 62 L366 66 L338 104 Z" fill="#222"/>
+        <rect x="118" y="66" width="128" height="24" rx="12" fill="#333"/>
+        <path d="M338 62 L322 34" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+        <path d="M300 30 L344 30" stroke="#222" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="352" cy="84" r="13" fill="#ffe95e" stroke="#222" stroke-width="4"/>
+        <!-- 引擎/傳動/排氣 -->
+        <rect x="168" y="132" width="86" height="44" rx="12" fill="#9aa3ab" stroke="#222" stroke-width="4"/>
+        <circle cx="196" cy="154" r="14" fill="#6b747c" stroke="#222" stroke-width="3"/>
+        <path d="M120 176 L196 186 Q214 188 212 176 Q210 166 192 166 L128 160 Z" fill="#c7ccd1" stroke="#222" stroke-width="4"/>
+        <rect x="128" y="118" width="52" height="30" rx="9" fill="#5b636b" stroke="#222" stroke-width="4"/>
+        
+      </svg>
+      <div id="lift"></div>
+      <div id="hotspots"></div>
+    </div>
+    <div id="fx"></div>
+  </div>
+
+  <div id="jobBar"><div id="jobTitle"></div><div id="steps"></div></div>
+  <div id="hint"></div>
+  <div id="demand" role="alertdialog" aria-modal="true" aria-labelledby="demandHead"><div id="demandCard" tabindex="-1">
+    <div id="demandHead">✋ 客人打斷你了！</div>
+    <div id="demandSub">先回答才能繼續修車 — 耐心跟心情還在一直掉！</div>
+    <div id="demandQ"></div>
+    <div id="demandBar"><i id="demandFill" style="width:100%"></i></div>
+    <div id="demandTimer"></div>
+    <div class="demandMini">😤 耐心<div class="bar"><i id="demandPatFill" style="width:100%;background:linear-gradient(90deg,#ff5a3c,var(--yellow),#35c759)"></i></div><b id="demandPatNum"></b></div>
+    <div class="demandMini">💢 心情<div class="bar"><i id="demandMoodFill" style="width:72%"></i></div><b id="demandMoodNum"></b></div>
+    <div id="demandOpts"></div>
+  </div></div>
+  <div id="quiz"><div id="quizQ"></div><div id="quizOpts"></div></div>
+  <div id="tools"></div>
+  <button id="fightBtn">🔥 開扁</button>
+</div>
+
+<!-- 結算/下一位 -->
+<div class="overlay" id="resultOv"><div class="card">
+  <div id="grade">S</div>
+  <h2 id="resultTitle"></h2>
+  <div class="payLine" id="resultBody"></div>
+  <div id="shopBar">
+    <div class="shopTitle">🛒 裝備商店<small>每次進貨都不一樣，買過的不會再出現</small></div>
+    <button id="refreshBtn">🔄 刷新<small id="refreshCost"></small></button>
+  </div>
+  <div class="upgrades" id="upgrades"></div>
+  <button class="smallBtn" id="nextBtn">下一位 ➜</button>
+</div></div>
+
+<!-- 奧客對峙 -->
+<div class="overlay" id="aokeOv"><div class="card">
+  <div style="font-size:72px">🤬</div>
+  <h2 id="aokeTitle">奧客鬧事！</h2>
+  <div class="payLine" id="aokeBody"></div>
+  <div class="choiceRow">
+    <button id="talkBtn">🕊️ 講道理</button>
+    <button id="aokeFightBtn" class="red">🔥 開扁！</button>
+  </div>
+</div></div>
+
+<!-- 打架：2D 格鬥 -->
+<div class="overlay" id="fightOv"><div class="card" id="fightCard">
+  <h2>🥊 格鬥機車行快打</h2>
+  <div><span id="powerTag"></span></div>
+  <div id="hudFight">
+    <div class="fighterHud">
+      <div class="fname">🧑‍🔧 師傅（你）</div>
+      <div class="hpOuter"><div class="hpInner" id="playerHpBar" style="width:100%"></div></div>
+      <div class="enOuter"><div class="enInner" id="playerEnBar" style="width:0%"></div></div>
+    </div>
+    <div id="fightClock">45</div>
+    <div class="fighterHud right">
+      <div class="fname" id="enemyName"></div>
+      <div class="hpOuter"><div class="hpInner" id="enemyHpBar" style="width:100%"></div></div>
+      <div class="enOuter"><div class="enInner" id="enemyEnBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div id="extraHud"></div>
+  <div id="arenaWrap">
+    <canvas id="arena" width="960" height="540" aria-label="格鬥擂台"></canvas>
+    <div id="comboDisp"></div>
+    <div id="skillBanner"></div>
+    <div id="koDisp">K.O.!</div>
+  </div>
+  <div id="fightLog"></div>
+  <div id="touchPad">
+    <div class="padCluster">
+      <button class="padBtn" data-hold="left">◀</button>
+      <button class="padBtn" data-hold="crouch">⬇<small>蹲下</small></button>
+      <button class="padBtn" data-hold="right">▶</button>
+      <span></span>
+      <button class="padBtn" data-tap="jump">⬆<small>跳躍</small></button>
+      <span></span>
+    </div>
+    <div class="padCluster atk">
+      <button class="padBtn" data-tap="light">👊<small>輕拳</small></button>
+      <button class="padBtn" data-tap="kick">🦶<small>踢擊</small></button>
+      <button class="padBtn" data-tap="heavy">💥<small>重拳</small></button>
+      <button class="padBtn" data-hold="block">🛡️<small>格擋</small></button>
+      <button class="padBtn skill" id="skillBtn" data-tap="skill">✨<small id="skillName">技能</small></button>
+      <span></span>
+    </div>
+  </div>
+  <div id="keyHint">⌨️ A/D 移動・W 跳・S 蹲・J 輕拳・K 重拳・L 踢・按住 U 格擋・I 放技能（能量 50 放小技能，集滿 100 放大招）</div>
+</div></div>
+
+<!-- 一日結算 -->
+<div class="overlay" id="dayOv"><div class="card">
+  <div style="font-size:20px;font-weight:900">🌙 打烊啦！今日稱號</div>
+  <div id="titleBig"></div>
+  <div id="dayStats"></div>
+  <a class="shopCard dayShop" id="shopCard2" target="_blank" rel="noopener" title="長按複製連結"></a>
+  <div class="choiceRow">
+    <button id="copyBtn">📋 複製戰績</button>
+    <button id="againBtn" class="red">🔁 再玩一天</button>
+  </div>
+  <div id="copyOk" style="font-weight:800;color:#0b6b4f;margin-top:8px"></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var pick=function(arr){return arr[Math.floor(Math.random()*arr.length)]};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+
+/* ---------- 音效 ---------- */
+var AC=null,interacted=false;
+document.addEventListener("pointerdown",function(){interacted=true},{once:true});
+function beep(f,d,type,vol){try{
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.value=f;g.gain.value=vol||.12;
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);
+}catch(e){}}
+function sfx(name){
+  if(name==="ok"){beep(880,.12,"sine",.14);setTimeout(function(){beep(1320,.15,"sine",.12)},70)}
+  else if(name==="bad"){beep(160,.25,"sawtooth",.12)}
+  else if(name==="coin"){ [988,1319,1568,2093].forEach(function(f,i){setTimeout(function(){beep(f,.16,"square",.07)},i*80)}) }
+  else if(name==="engine"){beep(70,.7,"sawtooth",.16);setTimeout(function(){beep(95,.6,"sawtooth",.14)},180)}
+  else if(name==="hit"){beep(220,.08,"square",.15)}
+  else if(name==="crit"){beep(1500,.12,"square",.12);beep(300,.15,"sawtooth",.14)}
+  if(interacted&&navigator.vibrate)navigator.vibrate(name==="bad"?[60,40,60]:name==="crit"?80:25);
+}
+
+/* ---------- 資料 ---------- */
+var TOOLS={
+ wrench:{n:"扳手",i:"🔧"},drain:{n:"油盆",i:"🛢️"},oilcan:{n:"新機油",i:"🧴"},dip:{n:"油尺",i:"📏"},
+ spray:{n:"肥皂水",i:"🧼"},pliers:{n:"尖嘴鉗",i:"✂️"},plug:{n:"補胎條",i:"🍬"},pump:{n:"打氣機",i:"💨"},
+ gauge:{n:"胎壓計",i:"🎛️"},pad:{n:"煞車皮",i:"🟫"},hand:{n:"手捏煞車",i:"✋"},battery:{n:"新電瓶",i:"🔋"},
+ key:{n:"轉鑰匙",i:"🔑"},socket:{n:"套筒",i:"🔩"},spark:{n:"火星塞",i:"⚡"},belt:{n:"新皮帶",i:"⭕"},brush:{n:"刷子",i:"🪥"},meter:{n:"三用電表",i:"📟"},torque:{n:"扭力扳手",i:"🎚️"},cleaner:{n:"清潔劑",i:"🧴"},grease:{n:"黃油",i:"🧈"},reamer:{n:"擴孔錐",i:"🪛"},cloth:{n:"抹布",i:"🧽"},filtern:{n:"新濾芯",i:"🟦"},
+ bulb:{n:"新燈泡",i:"💡"},coolant:{n:"冷卻液",i:"🧊"},gearoil:{n:"齒輪油",i:"⚙️"},shock:{n:"新避震器",i:"🌀"},pulley:{n:"普利珠",i:"🔘"},tirenew:{n:"新輪胎",i:"🛞"}
+};
+var PARTS={
+ tire:{n:"後輪",x:19,y:78},engine:{n:"引擎",x:49,y:78},brake:{n:"煞車",x:83,y:78},
+ battery:{n:"電瓶",x:38,y:24},spark:{n:"火星塞",x:58,y:56},belt:{n:"傳動",x:31,y:60},filter:{n:"空濾",x:71,y:38}
+};
+function S(tool,part,label){return{tool:tool,part:part,label:label}}
+var JOBS={
+ oil:{n:"換機油",i:"🛢️",price:450,sym:"引擎聲音變大、油尺拔出來又黑又少",diag:["機油劣化又不足","電瓶沒電","後輪漏氣"],specQ:"這台四行程速克達，該加哪種油？",spec:["10W-40 速克達機油","二行程機油","汽車齒輪油"],steps:[S("key","engine","發動暖車"),S("wrench","engine","拆洩油螺絲"),S("drain","engine","放舊機油"),S("cloth","engine","擦淨洩油孔"),S("wrench","engine","鎖回螺絲"),S("oilcan","engine","加新機油"),S("dip","engine","檢查油尺刻度")]},
+ tire:{n:"補胎",i:"🛞",price:350,sym:"後輪整個軟掉，胎紋裡好像卡了東西",diag:["輪胎被釘子刺穿","傳動皮帶斷裂","火星塞積碳"],specQ:"這是真空胎，要用哪種補法？",spec:["真空胎補胎條","內胎補片","快乾膠黏一黏"],steps:[S("spray","tire","肥皂水找漏氣點"),S("pliers","tire","拔出釘子"),S("reamer","tire","擴孔清傷口"),S("plug","tire","塞補胎條"),S("spray","tire","再測有沒有漏"),S("pump","tire","充氣"),S("gauge","tire","測胎壓到標準值")]},
+ brake:{n:"換煞車皮",i:"🛑",price:800,sym:"煞車拉桿捏到底還停不太住，煞車時有金屬摩擦聲",diag:["煞車皮磨完了","空氣濾芯堵塞","機油加太少"],specQ:"前輪是碟煞，該裝哪種煞車皮？",spec:["對應卡鉗的碟煞皮","鼓煞蹄片","腳踏車來令片"],steps:[S("wrench","brake","拆卡鉗"),S("pliers","brake","取下舊煞車皮"),S("brush","brake","清卡鉗粉塵"),S("grease","brake","滑銷上黃油"),S("pad","brake","裝新煞車皮"),S("wrench","brake","鎖回卡鉗"),S("hand","brake","試捏煞車排空氣")]},
+ battery:{n:"換電瓶",i:"🔋",price:1500,sym:"按啟動鈕只聽到喀喀聲，儀表燈很暗",diag:["電瓶電壓不足掛了","傳動皮帶打滑","後輪沒氣"],specQ:"這台速克達要用哪種電瓶？",spec:["12V 7Ah 機車電瓶","6V 老車電瓶","12V 60Ah 汽車電瓶"],steps:[S("meter","battery","量電瓶電壓"),S("wrench","battery","拆電瓶蓋"),S("pliers","battery","先拔負極線"),S("battery","battery","換上新電瓶"),S("wrench","battery","鎖緊正負端子"),S("meter","battery","量回充電壓"),S("key","battery","發動測試")]},
+ spark:{n:"換火星塞",i:"⚡",price:450,sym:"冷車很難發動，怠速抖到快熄火",diag:["火星塞積碳跳火弱","煞車皮磨完","空濾箱進水"],specQ:"原廠手冊指定熱值 8，該選哪顆？",spec:["熱值 8 火星塞","熱值 5 火星塞","柴油車預熱塞"],steps:[S("wrench","spark","拆火星塞蓋"),S("socket","spark","轉出舊火星塞"),S("brush","spark","清火星塞座"),S("spark","spark","裝新火星塞"),S("torque","spark","扭力扳手鎖到定位"),S("key","spark","發動測試")]},
+ belt:{n:"換傳動皮帶",i:"⭕",price:1900,sym:"起步抖動、加速無力，傳動箱有啪啪聲",diag:["傳動皮帶磨損龜裂","電瓶沒電","煞車卡死"],specQ:"要換哪種傳動零件？",spec:["原廠規格傳動皮帶","打檔車鏈條","汽車發電機皮帶"],steps:[S("wrench","belt","拆傳動蓋"),S("socket","belt","拆普利盤"),S("pliers","belt","取下舊皮帶"),S("brush","belt","清傳動箱粉塵"),S("belt","belt","裝新皮帶對記號"),S("wrench","belt","鎖回傳動蓋"),S("key","belt","試催油門聽聲音")]},
+ filter:{n:"換空氣濾芯",i:"🌬️",price:350,sym:"加速悶悶的、油耗變高，排氣有汽油味",diag:["空氣濾芯堵塞","後輪漏氣","火星塞熱值不對"],specQ:"這台要用哪種濾芯？",spec:["原廠紙質空氣濾芯","泡油海綿濾芯","冷氣濾網剪一塊"],steps:[S("wrench","filter","拆空濾蓋"),S("pliers","filter","取出舊濾芯"),S("brush","filter","刷空濾箱灰塵"),S("spray","filter","吹淨進氣口"),S("filtern","filter","裝新濾芯"),S("wrench","filter","鎖回空濾蓋")]},
+ gear:{n:"換齒輪油",i:"⚙️",price:300,sym:"後輪那邊嗡嗡叫，滑行時聲音特別明顯",diag:["齒輪油劣化不足","煞車皮磨完了","電瓶快掛了"],specQ:"速克達齒輪箱要用哪種油？",spec:["速克達專用齒輪油","10W-40 機油倒進去","沙拉油應急一下"],steps:[S("key","tire","轉動後輪聽異音"),S("wrench","tire","拆齒輪油洩油孔"),S("drain","tire","放出舊齒輪油"),S("cloth","tire","擦淨洩油孔"),S("wrench","tire","鎖回洩油螺絲"),S("gearoil","tire","注入新齒輪油"),S("key","tire","試騎聽聲音")]},
+ throttle:{n:"清節流閥噴油嘴",i:"💨",price:900,sym:"怠速忽高忽低，催油門還會頓一下才走",diag:["節流閥積碳、噴油嘴堵塞","後輪胎壓不足","傳動皮帶太新"],specQ:"要清哪個部位才對症？",spec:["節流閥＋噴油嘴一起清","只擦車殼就好","把油箱搖一搖"],steps:[S("wrench","engine","拆進氣軟管"),S("cleaner","engine","噴節流閥清潔劑"),S("brush","engine","刷節流閥積碳"),S("cloth","engine","擦淨閥門"),S("cleaner","engine","清噴油嘴"),S("wrench","engine","裝回進氣軟管"),S("key","engine","發動校正怠速")]},
+ headlight:{n:"換大燈燈泡",i:"💡",price:400,sym:"晚上騎車大燈只剩一邊亮，遠燈也沒反應",diag:["大燈燈泡燒掉了","機油加太多","空濾堵塞"],specQ:"這台大燈要用哪種燈泡？",spec:["原廠規格 HS1 燈泡","家用 LED 燈泡","手電筒綁上去"],steps:[S("key","filter","開大燈確認故障"),S("meter","filter","量大燈電壓"),S("wrench","filter","拆大燈燈罩"),S("pliers","filter","拔下燒掉的燈泡"),S("bulb","filter","裝上新燈泡"),S("wrench","filter","鎖回燈罩"),S("key","filter","測試近遠燈")]},
+ shock:{n:"換後避震器",i:"🌀",price:2200,sym:"過減速丘整台跳起來，後座的人一直唉唉叫",diag:["後避震器漏油衰退","火星塞積碳","齒輪油不足"],specQ:"要換哪種避震器？",spec:["原廠長度後避震器","腳踏車避震器","把彈簧拉長就好"],steps:[S("hand","tire","壓車尾測避震回彈"),S("wrench","tire","拆避震下座螺絲"),S("pliers","tire","取下舊避震器"),S("brush","tire","清避震座灰塵"),S("shock","tire","裝上新避震器"),S("torque","tire","扭力扳手鎖緊"),S("hand","tire","壓車尾確認回彈")]},
+ pulley:{n:"換普利珠",i:"🔘",price:1200,sym:"起步抖、加速有一段空轉，尾速上不去",diag:["普利珠磨出平面了","電瓶電壓不足","大燈燈泡燒掉"],specQ:"普利珠要換哪種克數？",spec:["原廠克數普利珠","隨便抓一把鋼珠","彈珠也可以吧"],steps:[S("wrench","belt","拆傳動蓋"),S("socket","belt","拆普利盤"),S("pliers","belt","取出磨平的普利珠"),S("brush","belt","清普利盤粉塵"),S("pulley","belt","裝新普利珠"),S("grease","belt","滑套薄薄上油"),S("wrench","belt","鎖回傳動蓋"),S("key","belt","試催油門確認")]},
+ fronttire:{n:"換前輪胎",i:"🛞",price:1400,sym:"前輪胎紋磨平，下雨天轉彎一直滑",diag:["前輪胎磨到安全線了","節流閥積碳","齒輪油劣化"],specQ:"前輪要換哪種胎？",spec:["原廠尺寸前輪胎","後輪胎裝到前面","腳踏車胎比較便宜"],steps:[S("gauge","brake","量前輪胎壓"),S("wrench","brake","拆前輪軸心"),S("pliers","brake","取下舊前輪"),S("tirenew","brake","裝上新前輪胎"),S("torque","brake","扭力扳手鎖軸心"),S("pump","brake","充氣"),S("gauge","brake","測胎壓到標準值")]}
+};
+var JOB_KEYS=Object.keys(JOBS);
+
+/* 菜市場名客人：耐心/小費/殺價/偏好 */
+var CUSTOMERS=[
+ {name:"家豪",face:"🛵",tag:"外送員",w:3,patience:.55,tip:1.9,haggle:1,pref:["tire","brake"],lines:["師傅快！我還有 3 單在等，客人一直催捏！","我騎車比較快啦，煞車皮又磨完了，嘿嘿","修好小費不會少你的，拜託拜託！"],nag:"單要被取消了啦！！",thanks:"讚啦！小費拿去，不用找了！"},
+ {name:"淑芬",face:"👩‍🦱",tag:"殺價女王",w:2,patience:1.25,tip:.6,haggle:.8,pref:["oil","filter"],lines:["師傅啊，我還帶孫子來捏，算便宜一點啦","隔壁那間才收我一半捏，你說說看","先講好多少錢喔，不要修完才亂開價"],nag:"哎喲孫子都餓了啦……",thanks:"好啦好啦，下次還來找你啦"},
+ {name:"怡君",face:"👩‍💼",tag:"趕打卡上班族",w:2,patience:.6,tip:1.25,haggle:1,pref:["battery","spark"],lines:["師傅救命！我趕著去面試，車發不動！","我 9 點要打卡，拜託拜託拜託","遲到全勤就沒了啦嗚嗚"],nag:"我要遲到了啦！！",thanks:"太感謝了！全勤保住了！"},
+ {name:"建國",face:"👴",tag:"堅持現金+發票",w:1,patience:1.15,tip:.8,haggle:.95,pref:["oil","spark"],lines:["少年仔，現金付，要開發票喔","我這台騎 20 年了，比我兒子還耐操","慢慢修沒關係，修好就好"],nag:"嗯……我泡茶等你",thanks:"好，發票我收好，謝謝少年仔"},
+ {name:"志明",face:"😎",tag:"騎車很殺",w:1,patience:.8,tip:1.1,haggle:1,pref:["tire","brake"],lines:["又爆胎了啦，我山路騎太兇了","煞車都磨到見底了，刺激捏","師傅你看我這壓車角度帥不帥"],nag:"快點啦我還要去跑山",thanks:"帥啦！等下山路見！"},
+ {name:"美玉",face:"💄",tag:"什麼都問最便宜",w:1,patience:1.1,tip:.5,haggle:.78,pref:["oil","filter"],lines:["有沒有更便宜的？我朋友都說你這最貴","這個零件網路上才多少你知道嗎","算我熟客價啦，我都來三次了捏"],nag:"啊是修好了沒，我還要去洗頭",thanks:"好啦，勉強接受啦"},
+ {name:"俊傑",face:"🏍️",tag:"改車族要求多",w:1,patience:.9,tip:1.4,haggle:1,pref:["belt","spark"],strict:true,lines:["師傅我要性能最好那種，錢不是問題","扭力要夠喔，我等下要跟朋友尬車","不要給我裝原廠的，我要升級版"],nag:"我朋友都在等我尬車捏",thanks:"這加速感……太爽了啦！"},
+ {name:"春嬌",face:"👵",tag:"阿嬤買菜車",w:1,patience:1.35,tip:1.0,haggle:.9,pref:["oil","tire"],lines:["少年仔，我載菜回來車就怪怪的","慢慢來，阿嬤不趕，菜市場還沒關","修好阿嬤請你吃芭樂"],nag:"阿嬤坐著等，沒關係啦",thanks:"乖啦，這顆芭樂給你吃"},
+ {name:"美玲",face:"👩",tag:"接小孩的媽媽",w:1,patience:.75,tip:1.15,haggle:.95,pref:["brake","tire"],lines:["我要去接小孩放學，拜託快一點","煞車怪怪的，載小孩我不敢騎","師傅你檢查仔細一點喔，安全第一"],nag:"小孩在校門口等我捏……",thanks:"謝謝師傅，小孩安全最重要"},
+ {name:"雅婷",face:"🎒",tag:"大學生",w:1,patience:.95,tip:.7,haggle:.9,pref:["oil","battery"],lines:["學長說你這間最便宜我才來的","我打工錢還沒下來，可以分期嗎嗚嗚","等下還要去上課，拜託了"],nag:"要上課了啦……",thanks:"謝謝師傅！我會叫同學都來這間"},
+ {name:"志豪",face:"🧑",tag:"夜班工程師",w:1,patience:.85,tip:1.3,haggle:1,pref:["battery","spark"],lines:["我剛下夜班，車還給我罷工……","快修好我要回家睡覺了","錢不是問題，睡眠才是"],nag:"我快睡著了……",thanks:"終於可以回家睡了，感恩"},
+ {name:"家豪",face:"🛵",tag:"外送員",w:2,patience:.5,tip:2.0,haggle:1,pref:["brake","tire"],lines:["又是我啦師傅！這次煞車整個軟掉","尖峰時段捏，一分鐘都不能等","你修好我這單的錢全給你當小費"],nag:"系統在倒數了啦！！",thanks:"師傅你是我救星，小費拿好！"},
+ {name:"建宏",face:"👨",tag:"業務跑客戶",w:1,patience:.7,tip:1.2,haggle:.95,pref:["oil","belt"],lines:["我等下要見客戶，車不能出包","皮帶好像快斷了，騎起來抖抖的","修好我請你喝咖啡"],nag:"客戶在等我捏……",thanks:"好，咖啡我記著了"},
+ {name:"阿珠",face:"🧕",tag:"市場攤販",w:1,patience:1.05,tip:.9,haggle:.85,pref:["tire","oil"],lines:["我攤子還沒收捏，拜託快一點","輪胎又沒氣，載貨太重了啦","算便宜一點，我請你吃我賣的滷味"],nag:"攤子沒人顧啦……",thanks:"來，滷味一包，不用客氣"},
+ {name:"阿花",face:"🌸",tag:"美容師",w:1,patience:1.0,tip:1.05,haggle:.92,pref:["filter","oil"],lines:["客人預約要到了，車偏偏這時候壞","師傅你頭髮要不要順便給我剪","慢慢修，但要修好喔"],nag:"客人要到了啦",thanks:"謝啦，下次來剪頭髮打折"},
+ {name:"國強",face:"💪",tag:"健身教練",w:1,patience:.9,tip:1.25,haggle:1,pref:["belt","brake"],lines:["師傅，我這台跟我一樣需要保養","傳動有聲音，我聽了很不爽","修好我教你深蹲"],nag:"我等下還要帶課捏",thanks:"讚，改天來健身房找我"},
+ {name:"文雄",face:"🧔",tag:"計程車司機轉騎車",w:1,patience:.8,tip:1.0,haggle:.9,pref:["spark","battery"],lines:["開車開膩了，騎車比較自由啦","這車發不動，我載客的直覺告訴我有問題","快點修，我還要去載我老婆"],nag:"我老婆在等了啦",thanks:"好啦，技術不錯捏"},
+ {name:"阿蘭",face:"👩‍🌾",tag:"種菜阿姨",w:1,patience:1.2,tip:.95,haggle:.88,pref:["gear","tire"],lines:["少年仔，我載菜去市場，車一直嗡嗡叫","慢慢修，阿姨的菜不會跑掉","修好請你吃我種的地瓜葉"],nag:"菜曬太陽會蔫掉捏",thanks:"乖啦，地瓜葉拿去炒"},
+ {name:"宗翰",face:"🧑‍💻",tag:"什麼都要查網路",w:1,patience:.9,tip:.85,haggle:.9,pref:["throttle","pulley"],strict:true,lines:["我上網查過了，應該是那個零件的問題","師傅你用的扭力值對嗎？我查一下","論壇說這台要這樣修才對捏"],nag:"我查到更快的方法了喔",thanks:"嗯，跟論壇說的一樣，給過"},
+ {name:"佩珊",face:"👩‍⚕️",tag:"護理師剛下大夜",w:1,patience:.65,tip:1.35,haggle:1,pref:["headlight","battery"],lines:["我剛下大夜，大燈還給我燒掉……","快修好，我眼睛快閉起來了","錢我照付，拜託不要讓我等太久"],nag:"我真的快睡著了……",thanks:"感恩，我要回家躺平了"},
+ {name:"阿財",face:"🧓",tag:"什麼都要原廠",w:1,patience:1.05,tip:1.1,haggle:.92,pref:["shock","fronttire"],strict:true,lines:["我要原廠的喔，副廠我不要","舊零件要留給我看，我要檢查","我這台車跟我三十年了，要好好修"],nag:"少年仔，細心一點捏",thanks:"好，舊零件我帶回去做紀念"},
+ {name:"玉蘭",face:"💐",tag:"花店老闆娘",w:1,patience:.95,tip:1.15,haggle:.94,pref:["fronttire","brake"],lines:["我要送花去婚禮現場，車不能出包","前輪滑滑的，載花我騎得心驚膽跳","修好送你一束花啦"],nag:"婚禮要開始了啦",thanks:"花給你，祝你生意興隆"},
+ {name:"小豪",face:"🧢",tag:"剛考到駕照",w:1,patience:.85,tip:.75,haggle:.9,pref:["oil","gear"],lines:["師傅，我剛牽車，什麼都不懂","我媽說修車要找老實的店家","那個……機油是什麼顏色的啊"],nag:"我媽在等我回家吃飯",thanks:"謝謝師傅，我學到很多"}
+];
+var WRONG_LINES=["阿師傅你行不行啊？","欸欸欸，那個不是這樣用的吧？","我趕上班捏，不要亂修啦","這要多少錢先講好喔，不要亂加","師傅你是不是學徒啊？","我的車不會被你修壞吧……","欸那個螺絲不是這樣轉的吧！","我上網查過了，不是這樣修的捏","師傅你手在抖喔？不要嚇我","這零件裝錯要賠我喔，先講好","我朋友說你技術很好，不要讓我失望捏","啊你確定嗎？我看隔壁都不是這樣用的"];
+var COLORS=["#e23b3b","#2b7de2","#35b558","#f5a623","#9b59d0","#12a594","#ef6aa5","#5b636b"];
+
+/* 台灣時事事件 */
+var EVENTS=[
+ {id:"quake",bar:"🚨 地震！地震也要修完！",ticker:"【快訊】剛剛發生有感地震，全台搖晃，格鬥機車行師傅堅持修完手邊的車……",patience:.85,tip:1.3,fx:"quake",line:"地震也要修完！師傅你穩住啊！"},
+ {id:"typhoon",bar:"🌀 颱風來襲！客人趕著回家",ticker:"【颱風快訊】颱風逼近，風雨漸強，民眾趕在停班停課前修車回家……",patience:.7,tip:1.4,fx:"rain",line:"颱風要來了，修好我趕快衝回家！"},
+ {id:"cold",bar:"🥶 寒流來襲！電瓶集體掛掉",ticker:"【天氣】寒流發威，今晨低溫下探，機車電瓶故障送修量暴增……",patience:.95,tip:1.1,job:"battery",line:"天氣一冷車就發不動，冷死我了"},
+ {id:"plum",bar:"🌧️ 梅雨季！輪胎打滑送修潮",ticker:"【梅雨】連日降雨路面濕滑，輪胎與煞車送修件數大增，騎士注意安全……",patience:.9,tip:1.1,job:"tire",fx:"rain",line:"下雨天輪胎一直滑，嚇死我了"},
+ {id:"holiday",bar:"🧳 連假返鄉潮！排隊也要修",ticker:"【連假】返鄉車潮湧現，格鬥機車行大排長龍，師傅忙到沒時間吃飯……",patience:.75,tip:1.6,line:"連假要騎回鄉下，車一定要修好！"},
+ {id:"oilprice",bar:"⛽ 油價調漲！客人碎念中",ticker:"【油價】中油宣布油價調漲，騎士哀嚎，紛紛詢問省油秘訣……",patience:1.0,tip:.85,line:"油價又漲，師傅有沒有省油秘訣啊？"},
+ {id:"invoice",bar:"🧾 發票開獎日！客人中獎了",ticker:"【發票】統一發票開獎，有民眾中獎後大方請客，格鬥機車行師傅也沾光……",patience:1.1,tip:1.2,bonus:200,line:"我發票中獎了！今天小費大方給！"},
+ {id:"tax",bar:"📋 報稅季！客人喊窮殺價",ticker:"【報稅】五月報稅季，民眾荷包失血，修車也要精打細算……",patience:1.05,tip:.6,haggle:.88,line:"剛繳完稅，師傅算便宜一點啦……"},
+ {id:"exam",bar:"✏️ 學測日！家長趕考場超急",ticker:"【學測】學測登場，家長載考生趕考場，車輛拋錨最怕遲到……",patience:.55,tip:1.7,line:"我小孩要考試！車壞了怎麼辦啦！"},
+ {id:"newyear",bar:"🎆 跨年夜！趕去看煙火",ticker:"【跨年】跨年晚會人潮湧入，民眾趕著修車去看煙火……",patience:.7,tip:1.5,line:"跨年煙火要開始了，快修快修！"},
+ {id:"baseball",bar:"⚾ 棒球國際賽！全店看轉播",ticker:"【棒球】國際賽開打，全台集氣，中華隊加油！店裡電視全開……",patience:1.2,tip:1.35,line:"邊修邊看球啦，中華隊加油！"},
+ {id:"blackout",bar:"🔦 停電！摸黑修車",ticker:"【停電】區域停電搶修中，格鬥機車行師傅摸黑也要把車修好……",patience:.9,tip:1.3,fx:"blackout",line:"停電捏，師傅你看得到嗎？"},
+ {id:"mrt",bar:"🚇 捷運誤點！改騎車的人暴增",ticker:"【捷運】捷運誤點，通勤族改騎機車，格鬥機車行生意爆棚……",patience:.8,tip:1.2,line:"捷運誤點我改騎車，車還給我壞掉！"}
+];
+/* 客人中途冒出的問題/要求：選回覆處理，拖太久會被念 */
+var DEMANDS=[
+ {q:"啊對了，煞車好像也有聲音，順便幫我看一下啦",check:{tool:"hand",part:"brake",label:"順便檢查煞車"},opts:[
+   {t:"好，我順便幫你檢查煞車",sat:9,tip:90,pat:-2,reply:"師傅你人真好，安全最重要啦"},
+   {t:"那要另外收檢查費喔",sat:-4,tip:40,reply:"蛤，順便看一下也要錢喔……"},
+   {t:"沒事啦，那個聲音很正常",sat:-12,reply:"真的假的，你不要唬我捏"}]},
+ {q:"順便幫我看一下電瓶還能用多久好不好",check:{tool:"meter",part:"battery",label:"順便量電瓶電壓"},opts:[
+   {t:"好，我量給你看電壓",sat:9,tip:90,pat:-2,reply:"有數字我比較安心，謝啦師傅"},
+   {t:"電瓶沒壞不用看啦",sat:-9,reply:"我就是怕它半路掛掉才問的捏"},
+   {t:"直接換新的比較快啦",sat:-6,tip:60,reply:"欸我沒有要換捏，你不要亂推銷"}]},
+ {q:"我趕時間，可以快一點嗎？真的很急啦",opts:[
+   {t:"好，我加速但不偷工減料",sat:7,pat:7,reply:"拜託拜託，我的命運在你手上"},
+   {t:"快不了，品質比較重要",sat:-3,pat:-2,reply:"唉，好啦，那你仔細一點喔"},
+   {t:"急的話你自己修啊",sat:-16,pat:-6,reply:"你這什麼態度啦！"}]},
+ {q:"這個零件是不是太貴了？我朋友說不用這麼多捏",opts:[
+   {t:"拿舊零件給他看，解釋壞在哪",sat:10,tip:60,reply:"喔……原來壞成這樣，好啦我懂了"},
+   {t:"好啦算你便宜一點",sat:6,tip:-120,reply:"這還差不多，謝啦師傅"},
+   {t:"不爽不要修，車牽走",sat:-18,pat:-5,reply:"你很嗆捏，我記住你了"}]},
+ {q:"我要用原廠的喔，不要給我裝副廠的",opts:[
+   {t:"放心，原廠零件有保固",sat:10,tip:110,reply:"對啦，原廠的我才安心"},
+   {t:"副廠一樣啦，還比較便宜",sat:-8,reply:"我說不要副廠就是不要啦"},
+   {t:"好啦好啦（偷偷裝副廠）",sat:-14,tip:50,reply:"欸你剛剛那個包裝怪怪的喔"}]},
+ {q:"修好有保固嗎？如果又壞怎麼辦？",opts:[
+   {t:"保固三個月，有問題回來找我",sat:11,tip:70,reply:"有保固我就放心了"},
+   {t:"騎出去就不關我的事了",sat:-15,reply:"蛤，這樣誰敢來修啦"},
+   {t:"應該不會壞啦，大概",sat:-6,reply:"大概是什麼意思啦……"}]},
+ {q:"可以刷卡嗎？我現金帶不夠捏",opts:[
+   {t:"可以，刷卡行動支付都行",sat:8,tip:50,reply:"太好了，我還怕要去領錢"},
+   {t:"只收現金，巷口有提款機",sat:-7,pat:-3,reply:"蛤，還要跑一趟喔……"},
+   {t:"那你先押身分證在這",sat:-10,reply:"押身分證？這什麼年代了啦"}]},
+ {q:"舊零件可以給我帶回去嗎？我要檢查",opts:[
+   {t:"好，舊零件裝袋給你帶走",sat:9,tip:40,reply:"對，這樣我才知道有真的換"},
+   {t:"舊零件我們直接丟掉了啦",sat:-11,reply:"丟掉？你是不是根本沒換啊"},
+   {t:"帶回去要另外收費喔",sat:-8,reply:"我自己的零件還要收費？"}]},
+ {q:"師傅，順便幫我打個胎壓好不好",check:{tool:"gauge",part:"tire",label:"順便量後輪胎壓"},opts:[
+   {t:"好，順便幫你量胎壓",sat:8,tip:70,pat:-2,reply:"謝啦，騎起來比較穩"},
+   {t:"打氣機在那邊，自己打",sat:-9,reply:"我就是不會才拜託你的捏"},
+   {t:"胎壓不用打啦，軟軟的比較好騎",sat:-12,reply:"師傅你講真的假的啦"}]},
+ {q:"我可以錄影嗎？我要傳給我朋友看你怎麼修",opts:[
+   {t:"錄吧，順便幫我打廣告",sat:9,tip:60,pat:3,reply:"好，我幫你拍帥一點"},
+   {t:"不行，技術機密",sat:-7,reply:"蛤，修車有什麼機密啦"},
+   {t:"錄可以，不要拍到我臉",sat:3,reply:"好啦好啦，拍手就好"}]},
+ {q:"隔壁那間說比較便宜捏，你要不要比照一下",opts:[
+   {t:"我用料實在，保固也比較久",sat:8,tip:50,reply:"好啦，我是信任你才來的"},
+   {t:"那你去隔壁修啊",sat:-16,pat:-4,reply:"你趕客人喔，我真的會走喔"},
+   {t:"好啦，比照隔壁價",sat:7,tip:-150,reply:"這還差不多，下次還來找你"}]},
+ {q:"等一下修好可以順便洗個車嗎？車超髒的",opts:[
+   {t:"好，簡單沖洗不另外收費",sat:10,tip:80,pat:-3,reply:"哇，師傅你服務也太好了吧"},
+   {t:"洗車要去隔壁洗車場啦",sat:-6,reply:"喔……好吧"},
+   {t:"洗車加三百，要嗎",sat:-2,tip:90,reply:"三百喔……好啦洗啦"}]},
+ {q:"師傅你保證修好不會再壞喔，我上次被別間騙過",opts:[
+   {t:"我親手修的，有問題回來找我",sat:11,tip:70,reply:"好，我相信你這句話"},
+   {t:"保證這種事誰敢講啊",sat:-9,reply:"你這樣講我很不安捏"},
+   {t:"壞了再來修就好啦",sat:-7,tip:30,reply:"再來修又要再花錢捏……"}]},
+ {q:"啊我突然想到，機油是不是也該換了？",check:{tool:"dip",part:"engine",label:"順便檢查機油油尺"},opts:[
+   {t:"我幫你拔油尺看一下",sat:9,tip:90,pat:-2,reply:"對啦，順便檢查最安心"},
+   {t:"下次再換啦，今天先這樣",sat:-5,reply:"下次我又忘記了啦"},
+   {t:"機油不用換啦，越陳越香",sat:-14,reply:"師傅你不要亂講啦！"}]},
+ {q:"有沒有代步車？我等下還要去買東西捏",opts:[
+   {t:"店裡這台先借你，騎慢一點",sat:10,tip:60,pat:6,reply:"太好了，我買完就回來"},
+   {t:"沒有捏，你用走的吧",sat:-8,pat:-3,reply:"蛤，外面太陽那麼大……"},
+   {t:"你坐店狗阿黃去好了",sat:2,reply:"哈哈哈，阿黃載得動我嗎"}]},
+ {q:"發票要打統編喔，我公司要報帳",opts:[
+   {t:"好，統編給我，我幫你打",sat:8,tip:40,reply:"謝啦，這樣我好報帳"},
+   {t:"我們沒在開發票的啦",sat:-13,reply:"蛤，那我公司不能報捏"},
+   {t:"發票要另外加稅喔",sat:-9,reply:"加稅？這合理嗎師傅"}]}
+];
+/* 心情差時客人刁難的問題：更機車，答得好心情回得也多 */
+var HARSH_DEMANDS=[
+ {q:"等這麼久，工錢是不是該打折？不然我去別間了喔",opts:[
+   {t:"好啦打九折，真的不好意思",sat:7,tip:-160,reply:"哼，這還差不多，快點修"},
+   {t:"價格實在，我保證修到好",sat:-5,reply:"保證？最好是真的啦"},
+   {t:"愛修不修，車牽走",sat:-18,pat:-5,reply:"你這什麼態度！我記住你了"}]},
+ {q:"你剛剛是不是偷換我零件？我都看到了喔",opts:[
+   {t:"舊零件在這，監視器也拍著，你看",sat:11,tip:50,reply:"……好啦，算我看錯，你繼續"},
+   {t:"你看錯了啦，沒有那種事",sat:-10,reply:"我明明就看到了，你不要唬我"},
+   {t:"那你自己修啊",sat:-18,pat:-4,reply:"好啊我牽走，你等著被客訴"}]},
+ {q:"我要站在旁邊看你每一步，修錯一步我就翻臉",opts:[
+   {t:"好，你看著我修，安心一點",sat:8,pat:-2,reply:"哼，我就盯著你修"},
+   {t:"不要站在旁邊啦，很有壓力捏",sat:-12,reply:"有壓力？是不是心虛啊你"},
+   {t:"隨便你啦",sat:-4,reply:"什麼隨便，這是我的車捏"}]},
+ {q:"我朋友說你這間很雷，我現在很後悔來這裡",opts:[
+   {t:"我用實力證明給你看，你等著",sat:9,tip:60,reply:"好啊，我看你多厲害"},
+   {t:"你朋友亂講的啦",sat:-8,reply:"我朋友才不會亂講捏"},
+   {t:"後悔就牽走啊",sat:-16,pat:-4,reply:"你趕客人喔，好，我走！"}]},
+ {q:"再等下去我要打電話客訴你了喔，我說真的",opts:[
+   {t:"馬上好，再送你全車檢查",sat:10,tip:40,pat:-2,reply:"……好啦，那你快一點"},
+   {t:"客訴就客訴，我沒在怕",sat:-15,pat:-4,reply:"好，你等著，我現在就打"},
+   {t:"拜託不要啦，我請你喝飲料",sat:2,tip:-80,reply:"哼，飲料拿來，我再等一下"}]},
+ {q:"為什麼別人比我晚來先修好？你是不是讓他插隊",opts:[
+   {t:"他只是打氣而已，你的比較大工程",sat:8,reply:"……好啦，那你專心修我的"},
+   {t:"沒有啦，你看錯了",sat:-9,reply:"我眼睛又沒瞎，明明就先修他的"},
+   {t:"你管太多了啦",sat:-14,reply:"管太多？我是客人捏！"}]},
+ {q:"你修這麼慢，是不是根本不會修啊？",opts:[
+   {t:"慢工出細活，我修的車不會回來找我",sat:9,tip:50,reply:"最好是這樣，我等著看"},
+   {t:"我修車的時候你還在讀書啦",sat:-11,reply:"嗆我喔？師傅你很敢捏"},
+   {t:"不然你來修啊",sat:-17,pat:-4,reply:"好啊，工具拿來，我自己修！"}]}
+];
+var MID_EVENTS=[
+ {t:"🍱 老闆娘喊吃飯！客人說修好請你吃雞腿",fx:function(){addPatience(6);G.tipBonus+=50;addMood(10,true)}},
+ {t:"📦 零件缺貨！去隔壁借，客人等到翻白眼",fx:function(){addPatience(-7);G.sat=clamp(G.sat-4,0,100);addMood(-12,true)}},
+ {t:"📱 客人手機響不停，一直被催",fx:function(){addPatience(-5);addMood(-9,true);say("我老闆一直打來啦，師傅快一點！")}},
+ {t:"🌦️ 突然下雨，客人趕著走",fx:function(){addPatience(-6);addMood(-8,true);$("rain").classList.add("on");setTimeout(function(){if(!(G.event&&G.event.fx==="rain"))$("rain").classList.remove("on")},6000)}},
+ {t:"🧋 隔壁飲料店送來珍奶，客人心情變好",fx:function(){G.sat=clamp(G.sat+10,0,100);addPatience(4);addMood(11,true)}},
+ {t:"🐶 店狗阿黃來撒嬌，客人被萌到忘記催",fx:function(){addPatience(8);G.sat=clamp(G.sat+8,0,100);addMood(12,true)}},
+ {t:"🔧 工具滑牙壞掉了！連擊中斷，客人傻眼",fx:function(){G.combo=0;addPatience(-4);G.sat=clamp(G.sat-5,0,100);addMood(-10,true);say("師傅你工具壞掉喔？行不行啊")}},
+ {t:"🔩 螺絲掉進水溝了！趴在地上找半天",fx:function(){G.combo=0;addPatience(-6);addMood(-12,true);say("螺絲掉水溝？我的車還組得回去嗎……")}},
+ {t:"🚨 突然地震搖一下！工具掉滿地",fx:function(){$("stage").classList.add("quake");addPatience(-3);addMood(-7,true);say("地震！師傅你穩住啊！");setTimeout(function(){if(!(G.event&&G.event.fx==="quake"))$("stage").classList.remove("quake")},3500)}},
+ {t:"🔦 突然停電！摸黑修車，客人幫忙開手機燈",fx:function(){$("blackout").classList.add("on");addPatience(-4);G.tipBonus+=60;addMood(-6,true);say("停電捏，我開手機燈幫你照啦");setTimeout(function(){if(!(G.event&&G.event.fx==="blackout"))$("blackout").classList.remove("on")},6000)}},
+ {t:"📢 隔壁店吵架超大聲，客人被吵到煩躁",fx:function(){addPatience(-5);G.sat=clamp(G.sat-6,0,100);addMood(-9,true);say("隔壁在吵什麼啦，吵死了")}},
+ {t:"👮 警察巡邏經過，客人突然變超乖",fx:function(){addPatience(7);addMood(6,true);say("……師傅你慢慢修，我不趕了")}},
+ {t:"📦 零件商送錯規格！重送要等，客人翻白眼",fx:function(){addPatience(-8);G.sat=clamp(G.sat-4,0,100);G.tipBonus+=80;addMood(-13,true);say("送錯？那我還要等多久啦")}},
+ {t:"🍗 外送員送錯餐到店裡，客人分你一塊雞排",fx:function(){addPatience(6);G.sat=clamp(G.sat+9,0,100);addMood(10,true)}},
+ {t:"💬 客人突然改要求，又有新問題了！",fx:function(){addMood(-4,true);spawnDemand(true)}},
+ {t:"🔋 客人手機沒電，借你充電線後心情大好",fx:function(){G.sat=clamp(G.sat+8,0,100);addPatience(4);addMood(9,true);say("謝啦師傅，手機沒電我會死掉")}}
+];
+var SHOP=[
+ {n:"降噪耳機",i:"🎧",price:"$584",pts:"✓ 降噪有感，吵雜環境也聽得清楚<br>✓ 通勤、跑外送、等修車都好用",u:"https://s.shopee.tw/6AnamXfuj1",scenes:[
+   "{name}等修車滑到這個耳機：「降噪也太強了吧，引擎聲直接消失」",
+   "師傅修車吵整天，下班只想戴耳機安靜一下",
+   "{name}：「隔壁客人講電話超大聲，我需要降噪耳機救我」",
+   "等修車滑手機聽不到影片？這副耳機就是為這種時候存在的"]},
+ {n:"行動電源",i:"🔋",price:"$749",pts:"✓ 手機沒電的救星，出門必備<br>✓ 車沒電找師傅，手機沒電靠它",u:"https://s.shopee.tw/7Ag7yVrR8T",scenes:[
+   "{name}手機剩 3%，一直問師傅有沒有充電線",
+   "車沒電可以牽來修，手機沒電連叫車都叫不了",
+   "{name}：「我外送接單全靠手機，沒電等於沒收入捏」",
+   "出門前檢查三件事：鑰匙、錢包、行動電源"]},
+ {n:"護眼檯燈",i:"💡",price:"$199",pts:"✓ 護眼照明，看零件不吃力<br>✓ 書桌、工作台、床頭都適用",u:"https://s.shopee.tw/907m9v4tM7",scenes:[
+   "師傅熬夜趕工修車，眼睛快瞎了也要顧好",
+   "零件那麼小，燈不夠亮根本看不清楚",
+   "{name}：「我回家還要趕報告，檯燈太暗眼睛超酸」",
+   "不到兩百塊的護眼檯燈，師傅看了都心動"]},
+ {n:"衛生紙",i:"🧻",price:"整串超划算",pts:"✓ 居家必囤，擦手擦汗都靠它<br>✓ 一次買齊，不怕用到一半沒紙",u:"https://s.shopee.tw/2VuIPOHR9O",scenes:[
+   "師傅雙手全是機油，{name}默默遞上衛生紙",
+   "修車最怕什麼？手黑黑找不到衛生紙",
+   "{name}：「家裡衛生紙又沒了，每次都忘記買」",
+   "整串買回家囤著，用到天荒地老也不怕"]},
+ {n:"洗衣精",i:"🧴",price:"$20",pts:"✓ 去味潔淨，工作服洗完再戰<br>✓ 全家衣服一起洗，省時省力",u:"https://s.shopee.tw/9pgt9UMuVN",scenes:[
+   "工作服機油味洗不掉，師傅回家被嫌棄",
+   "{name}：「你身上都是機油味啦，洗衣精要用好一點的」",
+   "二十塊起的洗衣精，師傅算完帳直接下單",
+   "衣服洗得香香的，明天修車心情都變好"]},
+ {n:"泡麵整箱",i:"🍜",price:"$205",pts:"✓ 深夜救星，熱水沖下去就開吃<br>✓ 囤一箱在家，不怕半夜肚子餓",u:"https://s.shopee.tw/907p59OvuV",scenes:[
+   "忙到沒空吃飯，師傅深夜靠泡麵續命",
+   "{name}：「等修車等到餓了，好想吃泡麵」",
+   "整箱兩百出頭，深夜肚子餓不用出門買",
+   "颱風天、熬夜、趕工，家裡有泡麵就是安心"]},
+ {n:"運動水壺",i:"🚰",price:"$249",pts:"✓ 大容量補水，流汗也不怕渴<br>✓ 運動、外送、修車都好帶",u:"https://s.shopee.tw/3LTSHjSYg3",scenes:[
+   "師傅修車修到滿身汗，抓起水壺就灌一大口",
+   "{name}：「我外送跑整天，沒帶水壺真的會渴死」",
+   "等修車等到口渴，{name}後悔沒帶水出門",
+   "兩百多塊的水壺，天天帶著喝水超划算"]},
+ {n:"電競滑鼠",i:"🖱️",price:"特價中",pts:"✓ 握感順手，瞄準不手抖<br>✓ 打電動、剪片、辦公都好用",u:"https://s.shopee.tw/7VJ1IU9add",scenes:[
+   "師傅白天修車，晚上回家打電動就靠這支滑鼠carry全場",
+   "{name}等修車邊打手遊：「回家還是要用滑鼠玩才爽啦」",
+   "滑鼠卡卡的，排位一直輸，師傅決定換一支新的",
+   "修車要工具順手，打電動也要滑鼠順手"]},
+ {n:"機械鍵盤",i:"⌨️",price:"特價中",pts:"✓ 打字手感紮實，回彈俐落<br>✓ 打電動、打報告、聊天都過癮",u:"https://s.shopee.tw/5LEWic7NbG",scenes:[
+   "師傅下班回家，機械鍵盤敲下去，整天的疲勞都沒了",
+   "{name}：「我鍵盤按鍵都快掉了，打遊戲一直漏按」",
+   "敲鍵盤的聲音跟修車一樣療癒，師傅越敲越上癮",
+   "打電動連招放不出來？可能是鍵盤該換了"]},
+ {n:"機車雨衣",i:"🌧️",price:"特價中",pts:"✓ 下雨天騎車不怕淋成落湯雞<br>✓ 收納方便，放車廂隨時備用",u:"https://s.shopee.tw/8AYi5rv6fP",scenes:[
+   "外面下大雨，{name}全身濕透衝進店裡：「早知道就買雨衣了」",
+   "梅雨季騎車沒雨衣，褲管濕到膝蓋是日常",
+   "{name}：「雨衣放車廂，下雨天才不會狼狽啦」",
+   "師傅提醒：雨衣先備好，不要等淋濕了才後悔"]}
+];
+/* 升級裝備池：每次結算隨機抽 5 個（依稀有度加權），買過的不再出現 */
+var RARITY={
+ common:{label:"普通",w:10},rare:{label:"稀有",w:6},epic:{label:"史詩",w:3},legend:{label:"傳說",w:1.4}
+};
+var UPGRADES=[
+ /* 普通 */
+ {id:"coffee",n:"咖啡機",i:"☕",cost:500,r:"common",d:"客人進門心情 +8"},
+ {id:"sofa",n:"休息沙發",i:"🛋️",cost:600,r:"common",d:"客人坐著等，耐心消耗 -15%"},
+ {id:"toolbox",n:"工具牆",i:"🧰",cost:650,r:"common",d:"失誤滿意扣分 -30%"},
+ {id:"sandbag",n:"沙包",i:"🏋️",cost:700,r:"common",d:"打架血量 +40，越打越耐揍"},
+ {id:"wrench",n:"電動扳手",i:"🔩",cost:800,r:"common",d:"耐心消耗變慢，打架也更痛"},
+ {id:"cam",n:"監視器",i:"📹",cost:900,r:"common",d:"奧客鬧事機率大降"},
+ /* 稀有 */
+ {id:"shoes",n:"拳擊鞋",i:"👟",cost:900,r:"rare",d:"打架移動速度 +25%"},
+ {id:"parts",n:"好零件",i:"✨",cost:1000,r:"rare",d:"小費 +40%"},
+ {id:"dog",n:"店狗阿黃的窩",i:"🐶",cost:1100,r:"rare",d:"客人被萌到，冒問題間隔 +35%"},
+ {id:"lift",n:"舉升機",i:"🏗️",cost:1200,r:"rare",d:"失誤扣分減半"},
+ {id:"pos",n:"POS 收銀機",i:"🧾",cost:1200,r:"rare",d:"明碼標價，客人殺價力道減半"},
+ {id:"ac",n:"冷氣",i:"❄️",cost:1300,r:"rare",d:"客人心情下降減半"},
+ /* 史詩 */
+ {id:"drink",n:"能量飲料冰箱",i:"🥤",cost:1400,r:"epic",d:"打架能量回復 +80%，大招更快"},
+ {id:"glove",n:"冠軍拳套",i:"🥊",cost:1500,r:"epic",d:"打架攻擊 +50%，專扁奧客"},
+ {id:"armor",n:"護具",i:"🛡️",cost:1600,r:"epic",d:"打架受傷 -30%"},
+ /* 傳說 */
+ {id:"neon",n:"霓虹招牌",i:"🌟",cost:2500,r:"legend",d:"整條街最亮，小費 +25%"},
+ {id:"apprentice",n:"學徒阿弟",i:"🧑‍🔧",cost:3000,r:"legend",d:"失誤不扣耐心，客人心情少扣"}
+];
+var CHALLENGES=[
+ {id:"oil3",n:"今天修滿 3 台換機油",goal:3,bonus:900},
+ {id:"serve8",n:"今天成功修好 8 位客人",goal:8,bonus:1200},
+ {id:"clean3",n:"3 台零失誤完修",goal:3,bonus:1000},
+ {id:"earn5000",n:"今天收入突破 $5,000",goal:5000,bonus:800},
+ {id:"combo10",n:"打出 10 連擊 Combo",goal:10,bonus:800}
+];
+
+/* ---------- 狀態 ---------- */
+var G=null;
+function freshState(){
+ return{wallet:0,dayIncome:0,custIdx:0,served:0,lost:0,sCount:0,combo:0,maxCombo:0,
+  rep:3,fights:0,fightWins:0,shopIdx:0,upgrades:{},ach:{},shopOffer:[],shopOrder:[],refreshCount:0,cleanStreak:0,oilCount:0,cleanCount:0,
+  challenge:pick(CHALLENGES),challengeDone:false,phase:"repair",timer:null,
+  cust:null,jobs:[],jobIdx:0,stepIdx:0,stepsList:[],selTool:null,stage:"diagnose",quizOpts:[],quizWrong:[],quizErrors:0,patience:60,patienceMax:60,sat:100,
+  errors:0,tipBonus:0,event:null,midCount:0,nagged:false,pendingPay:null,first:true,
+  demand:null,demandLeft:0,demandMax:9,nextDemandIn:14,usedDemands:[],usedHarsh:[],mood:72,moodSayCd:0,happyCount:0,
+  rageCount:0,errorsSinceRage:0,rageCalmed:false,rageReason:null,nearRage:false,lowWarned:false};
+}
+var toastTimer=null;
+function showToast(html,ms){
+ var t=$("toast");t.innerHTML=html;t.classList.add("on");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.classList.remove("on")},ms||2400);
+}
+function ach(id,label){
+ if(G.ach[id])return;G.ach[id]=label;
+ showToast("🏆 成就解鎖！<br>"+label,2400);
+ sfx("coin");
+}
+/* ---------- 內建瀏覽器偵測＋商品卡長按複製 ----------
+   Threads/IG/FB/LINE 等 App 內建瀏覽器體驗較差，提示改用外部瀏覽器開啟；
+   一般瀏覽器不顯示。提示條不擋遊戲，按 ✕ 即可關閉。 */
+var INAPP=/Threads|Barcelona|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|MicroMessenger|musical_ly|TikTok|Twitter|Snapchat|Pinterest|KakaoTalk/i.test(navigator.userAgent||"");
+if(INAPP)$("inappBar").classList.add("on");
+$("inappClose").onclick=function(){$("inappBar").classList.remove("on")};
+function copyText(txt,ok,fail){
+ function fallback(){
+   var ta=document.createElement("textarea");ta.value=txt;ta.readOnly=true;
+   ta.style.cssText="position:fixed;left:0;top:0;opacity:0";
+   document.body.appendChild(ta);ta.select();
+   try{ta.setSelectionRange(0,txt.length)}catch(e){}
+   var done=false;try{done=document.execCommand("copy")}catch(e){}
+   ta.remove();if(done)ok();else if(fail)fail();
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(ok,fallback);
+ }else fallback();
+}
+/* 商品卡長按 0.55 秒複製連結（結算格與打烊頁都適用），放開時不觸發跳轉 */
+var lpTimer=null,lpFired=false,lpStart=null;
+function lpCancel(){clearTimeout(lpTimer);lpTimer=null}
+document.addEventListener("pointerdown",function(e){
+ lpFired=false;lpCancel();
+ var a=e.target&&e.target.closest?e.target.closest("a.shopCard"):null;
+ if(!a)return;
+ lpStart={x:e.clientX,y:e.clientY};
+ lpTimer=setTimeout(function(){
+   lpFired=true;lpTimer=null;
+   if(navigator.vibrate)try{navigator.vibrate(40)}catch(err){}
+   copyText(a.href,
+     function(){showToast("🔗 連結已複製<br>貼到瀏覽器就能打開",2600)},
+     function(){showToast("複製失敗，長按再試一次",2600)});
+ },550);
+});
+document.addEventListener("pointermove",function(e){
+ if(lpTimer&&lpStart&&Math.hypot(e.clientX-lpStart.x,e.clientY-lpStart.y)>12)lpCancel();
+});
+document.addEventListener("pointerup",lpCancel);
+document.addEventListener("pointercancel",lpCancel);
+document.addEventListener("click",function(e){
+ if(lpFired&&e.target&&e.target.closest&&e.target.closest("a.shopCard")){
+   e.preventDefault();e.stopPropagation();lpFired=false;
+ }
+},true);
+document.addEventListener("contextmenu",function(e){
+ if((INAPP||lpFired)&&e.target&&e.target.closest&&e.target.closest("a.shopCard"))e.preventDefault();
+});
+function say(txt){$("speech").textContent="「"+txt+"」"}
+function floatTxt(txt,x,y,color){
+ var el=document.createElement("div");el.className="floatTxt";el.textContent=txt;
+ el.style.left=(x||45)+"%";el.style.top=(y||30)+"%";if(color)el.style.color=color;
+ $("fx").appendChild(el);setTimeout(function(){el.remove()},1050);
+}
+function coinBurst(){
+ for(var i=0;i<16;i++){var c=document.createElement("div");c.className="coin";c.textContent=pick(["🪙","💰","✨","⭐"]);
+  c.style.left="48%";c.style.top="45%";
+  c.style.setProperty("--dx",rnd(-170,170)+"px");c.style.setProperty("--dy",rnd(-190,40)+"px");
+  $("fx").appendChild(c);setTimeout((function(el){return function(){el.remove()}})(c),1150);}
+}
+function addPatience(s){G.patience=clamp(G.patience+s,0,G.patienceMax+15);renderBars()}
+
+/* ---------- 客人心情連鎖系統 ----------
+   突發狀況/失誤/等太久/問題沒處理好 → 心情變差 → 刁難問題連發、耐心掉更快、殺價更兇、更容易爆氣開扁
+   處理得好/修得快 → 心情變好 → 問題變少、小費加碼、不殺價 */
+var MOOD_TIERS=[
+ {min:80,emoji:"😍",label:"心情超好",color:"#35c759",faceBg:"#d9f7c4"},
+ {min:60,emoji:"🙂",label:"還不錯",color:"#8fd14f",faceBg:"#ffffff"},
+ {min:40,emoji:"😐",label:"有點煩",color:"#ffc400",faceBg:"#fff3cd"},
+ {min:20,emoji:"😤",label:"很不爽",color:"#ff7a1a",faceBg:"#ffd9d2"},
+ {min:0,emoji:"🤬",label:"快爆炸了",color:"#d92b20",faceBg:"#ffb3ab"}
+];
+var MOOD_LINES={
+ "心情超好":["師傅你太可靠了，心情都變好了！","哇，你修車的樣子好帥，心情超好啦"],
+ "還不錯":["嗯，師傅你這樣我就放心多了","好啦，心情有比較好了，你繼續"],
+ "有點煩":["師傅，我開始有點不耐煩了喔……","等好久了捏，我心情開始變差了"],
+ "很不爽":["你到底會不會修啦！我越等越火大！","我心情很差喔，你最好不要再出錯"],
+ "快爆炸了":["我警告你，我快要翻臉了！！","忍無可忍了！再出錯我真的要動手了！"]
+};
+function moodTierOf(m){for(var i=0;i<MOOD_TIERS.length;i++)if(m>=MOOD_TIERS[i].min)return MOOD_TIERS[i];return MOOD_TIERS[4]}
+function moodDemandMul(){return G.mood>=80?1.6:G.mood>=60?1.1:G.mood>=40?.72:G.mood>=20?.48:.34}
+function moodDrainMul(){return G.mood>=80?.78:G.mood>=60?.92:G.mood>=40?1.1:G.mood>=20?1.3:1.55}
+function addMood(delta,quiet){
+ if(!G)return;
+ if(delta<0&&G.upgrades.ac)delta*=.55;
+ var before=moodTierOf(G.mood);
+ G.mood=clamp(G.mood+delta,G.first?6:0,100);
+ var after=moodTierOf(G.mood);
+ if(after!==before&&G.phase==="repair"){
+   var worse=after.min<before.min;
+   floatTxt(after.emoji+" 客人"+after.label+(worse?"！開始刁難了":"，心情變好了"),worse?16:22,16,worse?"#d92b20":"#0b6b4f");
+   if(!quiet&&!G.demand&&G.moodSayCd<=0){say(pick(MOOD_LINES[after.label]));G.moodSayCd=7;}
+   if(worse)sfx("bad");else sfx("ok");
+ }
+ /* 心情被重擊 → 馬上又冒新問題刁難（連鎖反應） */
+ if(delta<=-8&&G.mood<50&&G.phase==="repair"&&!G.demand)
+   G.nextDemandIn=Math.min(G.nextDemandIn,rnd(2.5,4.5));
+ renderBars();
+ /* 心情歸零直接爆氣開扁（第一位客人先放過） */
+ if(G.mood<=0&&G.phase==="repair"&&!G.first)triggerRageFight("mood");
+}
+
+/* ---------- 客人 ---------- */
+function weightedCust(){
+ var pool=[];CUSTOMERS.forEach(function(c){for(var i=0;i<c.w;i++)pool.push(c)});
+ return pick(pool);
+}
+function nextCustomer(){
+ G.phase="repair";G.custMaxCombo=0;G.errors=0;G.rageCount=0;G.errorsSinceRage=0;G.rageCalmed=false;G.rageReason=null;G.nearRage=false;G.lowWarned=false;G.tipBonus=0;G.quizErrors=0;G.stage="diagnose";G.midCount=0;G.nagged=false;G.combo=0;G.selTool=null;
+ G.demand=null;G.usedDemands=[];G.usedHarsh=[];G.moodSayCd=0;G.nextDemandIn=G.first?16:Math.max(4,rnd(10,15)-G.custIdx*.7);
+ $("demand").classList.remove("on");
+ var cust,event=null;
+ if(G.first){cust=CUSTOMERS[2];} /* 怡君開場 */
+ else{
+   cust=weightedCust();
+   if(Math.random()<Math.min(.85,.45+G.custIdx*.045))event=pick(EVENTS);
+ }
+ G.cust=cust;G.event=event;
+ G.mood=cust.patience<=.65?62:cust.haggle<.85?66:cust.patience>=1.2?78:72;
+ if(event)G.mood=clamp(G.mood+({quake:-8,typhoon:-10,cold:-5,plum:-6,holiday:-7,oilprice:-4,invoice:12,tax:-6,exam:-12,newyear:-6,baseball:10,blackout:-8,mrt:-8}[event.id]||0),0,100);
+ if(G.upgrades.coffee)G.mood=clamp(G.mood+8,0,100);
+ G.nextDemandIn*=moodDemandMul()*(G.upgrades.dog?1.35:1);
+ /* 決定維修項目 */
+ var keys=[];
+ if(G.first)keys=["battery"];
+ else{
+   var main=(event&&event.job&&Math.random()<.75)?event.job:(cust.pref&&Math.random()<.65?pick(cust.pref):pick(JOB_KEYS));
+   keys=[main];
+   var secondChance=[0,.18,.3,.42,.52,.62,.7,.78,.85,.9][G.custIdx]||0;
+   if(Math.random()<secondChance){var second=pick(JOB_KEYS);if(second!==main)keys.push(second);}
+   if(keys.length===2&&G.custIdx>=4&&Math.random()<.1+(G.custIdx-4)*.07){
+     var third=pick(JOB_KEYS);if(keys.indexOf(third)<0)keys.push(third);
+   }
+ }
+ G.jobs=keys;G.jobIdx=0;G.stepIdx=0;G.stepsList=JOBS[keys[0]].steps.slice();
+ /* 耐心 */
+ var t=G.custIdx/9;
+ var base=66-G.custIdx*3.1;
+ var custPm=1+(cust.patience-1)*(.45+.55*t);
+ var evPm=event?1+(event.patience-1)*(.5+.5*t):1;
+ G.patienceMax=G.first?55:Math.max(36-G.custIdx*1.4,base*custPm*evPm*(keys.length===3?2.15:keys.length===2?1.55:1));
+ G.patience=G.patienceMax;G.sat=100;
+ /* 畫面 */
+ $("face").textContent=cust.face;$("face").classList.remove("angry");
+ $("custName").innerHTML=cust.name+'<span class="tag">'+cust.tag+"</span>";
+ say(G.first?"師傅救命！我趕著去面試，車發不動啦！！":(event&&event.line&&Math.random()<.6?event.line:pick(cust.lines)));
+ $("bodyPath").setAttribute("fill",pick(COLORS));
+ var wrap=$("scooterWrap");wrap.classList.remove("rideIn","fixed");void wrap.offsetWidth;wrap.classList.add("rideIn");
+ /* 事件視覺 */
+ $("rain").classList.toggle("on",!!(event&&event.fx==="rain"));
+ $("blackout").classList.toggle("on",!!(event&&event.fx==="blackout"));
+ $("stage").classList.toggle("quake",!!(event&&event.fx==="quake"));
+ $("sign").classList.toggle("sway",!!(event&&event.id==="typhoon"));
+ if(event){
+   $("eventBar").classList.add("on");$("eventTxt").textContent=event.bar;
+   $("tickerTxt").textContent=event.ticker;
+ }else{$("eventBar").classList.remove("on");$("tickerTxt").textContent="即時快訊：格鬥機車行生意興隆，修車兼格鬥，奧客進門請先想清楚……";}
+ buildTools();startStage();renderAll();startTimer();
+ if(G.first){floatTxt("🚨 客人衝進來了！",26,6);}
+}
+function curJob(){return JOBS[G.jobs[G.jobIdx]]}
+function curStep(){return G.stepsList[G.stepIdx]}
+function totalPrice(){return G.jobs.reduce(function(s,k){return s+JOBS[k].price},0)}
+
+function buildTools(){
+ var need=[];G.stepsList.forEach(function(s){if(need.indexOf(s.tool)<0)need.push(s.tool)});
+ var others=Object.keys(TOOLS).filter(function(t){return need.indexOf(t)<0});
+ while(need.length<8&&others.length){need.push(others.splice(Math.floor(Math.random()*others.length),1)[0])}
+ need.sort(function(){return Math.random()-.5});
+ $("tools").innerHTML=need.map(function(t){
+   return '<button class="tool" data-tool="'+t+'"><span class="ic">'+TOOLS[t].i+"</span>"+TOOLS[t].n+"</button>";
+ }).join("");
+ Array.prototype.forEach.call($("tools").children,function(b){
+   b.onclick=function(){selectTool(b.getAttribute("data-tool"),b)};
+ });
+}
+function buildHotspots(){
+ $("hotspots").innerHTML=Object.keys(PARTS).map(function(k){
+   var p=PARTS[k];
+   return '<button class="hotspot" data-part="'+k+'" style="left:'+p.x+"%;top:"+p.y+'%" aria-label="'+p.n+'"><em>'+p.n+"</em></button>";
+ }).join("");
+ Array.prototype.forEach.call($("hotspots").children,function(b){
+   b.onclick=function(){tapPart(b.getAttribute("data-part"),b)};
+ });
+}
+
+function startStage(){
+ G.quizWrong=[];
+ if(G.stage==="steps"){$("quiz").classList.remove("on");$("tools").style.display="";return;}
+ var job=curJob();
+ var opts=(G.stage==="diagnose"?job.diag:job.spec).slice();
+ opts.sort(function(){return Math.random()-.5});
+ G.quizOpts=opts;
+ $("quiz").classList.add("on");$("tools").style.display="none";
+ renderQuiz();
+}
+function renderQuiz(){
+ var job=curJob();
+ $("quizQ").innerHTML=G.stage==="diagnose"
+   ?"🔍 先診斷！客人說："+job.sym+"<br>最可能的故障是？"
+   :"📦 選零件規格："+job.specQ;
+ $("quizOpts").innerHTML=G.quizOpts.map(function(o){
+   var wrong=G.quizWrong.indexOf(o)>=0;
+   return '<button class="quizOpt'+(wrong?" wrong":"")+'" data-opt="'+o+'"'+(wrong?" disabled":"")+">"+o+"</button>";
+ }).join("");
+ Array.prototype.forEach.call($("quizOpts").children,function(b){
+   b.onclick=function(){chooseQuiz(b.getAttribute("data-opt"))};
+ });
+}
+function chooseQuiz(opt){
+ if(G.phase!=="repair"||G.stage==="steps"||G.demand)return;
+ var job=curJob();
+ var correct=(G.stage==="diagnose"?job.diag:job.spec)[0];
+ if(opt===correct){
+   sfx("ok");addMood(4,true);
+   if(G.stage==="diagnose"){
+     floatTxt("🔍 診斷正確！",34,22,"#0b6b4f");
+     say("對對對，就是這個問題，師傅厲害！");
+     G.stage="spec";startStage();
+   }else{
+     floatTxt("📦 規格正確，開修！",32,22,"#0b6b4f");
+     if(G.quizErrors===0){G.tipBonus+=150;floatTxt("🎯 診斷+規格全對，獎金 +$150",20,10,"#0b6b4f");}
+     G.quizErrors=0;G.stage="steps";startStage();
+   }
+   renderAll();return;
+ }
+ /* 選錯：浪費時間、客人碎念 */
+ G.errors++;G.quizErrors++;G.combo=0;G.quizWrong.push(opt);
+ G.sat=clamp(G.sat-(9+G.custIdx),0,100);
+ addPatience(-(6+G.custIdx*.8));addMood(-8,true);
+ say(G.stage==="diagnose"?"蛤？那個跟我的車沒關係吧，師傅你認真一點啦":"欸那個規格不對吧？裝錯會出事捏！");
+ floatTxt("❌ 判斷錯誤，浪費時間！",28,22);
+ sfx("bad");renderQuiz();checkRageFromError();renderAll();
+}
+function selectTool(t,btn){
+ if(G.phase!=="repair"||G.stage!=="steps"||G.demand)return;
+ G.selTool=t;sfx("hit");
+ Array.prototype.forEach.call($("tools").children,function(b){b.classList.toggle("sel",b===btn)});
+ renderHint();
+}
+function renderHint(){
+ if(G.phase!=="repair")return;
+ if(G.stage==="diagnose"){$("hint").innerHTML="🔍 第一步：先診斷故障，選錯會浪費客人耐心！";return;}
+ if(G.stage==="spec"){$("hint").innerHTML="📦 第二步：選對零件規格，選錯客人會碎念！";return;}
+ var s=curStep();
+ $("hint").innerHTML=G.selTool
+   ?"👉 拿著 "+TOOLS[G.selTool].i+" "+TOOLS[G.selTool].n+"，點機車的「"+PARTS[s.part].n+"」！"
+   :"👇 先選工具：要「"+s.label+"」";
+}
+function renderAll(){
+ $("hudMoney").textContent="💰 $"+G.wallet.toLocaleString();
+ $("hudCust").textContent="客人 "+Math.min(G.custIdx+1,10)+"/10";
+ $("hudRep").textContent="⭐".repeat(clamp(Math.round(G.rep),0,5))||"☆";
+ var job=curJob();
+ $("jobTitle").innerHTML=job.i+" "+job.n+(G.jobs.length>1?"（第 "+(G.jobIdx+1)+"/"+G.jobs.length+" 項）":"")+'<span class="price">$'+totalPrice().toLocaleString()+"</span>";
+ var stageChip=function(st,label){
+   var order={diagnose:0,spec:1,steps:2};
+   var cls=order[G.stage]>order[st]?"done":G.stage===st?"now":"";
+   return '<span class="step '+cls+'">'+(order[G.stage]>order[st]?"✅ ":"")+label+"</span>";
+ };
+ $("steps").innerHTML=stageChip("diagnose","🔍 診斷")+stageChip("spec","📦 選規格")+G.stepsList.map(function(s,i){
+   var cls=i<G.stepIdx?"done":i===G.stepIdx?"now":"";
+   return '<span class="step '+cls+'">'+(i<G.stepIdx?"✅ ":"")+s.label+"</span>";
+ }).join("");
+ Array.prototype.forEach.call($("hotspots").children,function(b){
+   b.classList.toggle("target",G.phase==="repair"&&G.stage==="steps"&&b.getAttribute("data-part")===curStep().part);
+ });
+ $("combo").textContent=G.combo>=2?"🔥 "+G.combo+" 連擊！":"";
+ var ch=G.challenge,prog=challengeProg();
+ $("challenge").innerHTML="🎯 "+ch.n+"<br>"+(G.challengeDone?"✅ 已完成 +$"+ch.bonus:prog+"/"+ch.goal+"　獎金 $"+ch.bonus);
+ renderBars();renderHint();
+}
+function challengeProg(){
+ var id=G.challenge.id;
+ if(id==="oil3")return Math.min(G.oilCount,3);
+ if(id==="serve8")return Math.min(G.served,8);
+ if(id==="clean3")return Math.min(G.cleanCount,3);
+ if(id==="earn5000")return Math.min(G.dayIncome,5000);
+ if(id==="combo10")return Math.min(G.maxCombo,10);
+ return 0;
+}
+function checkChallenge(){
+ if(!G.challengeDone&&challengeProg()>=G.challenge.goal){
+   G.challengeDone=true;G.wallet+=G.challenge.bonus;G.dayIncome+=G.challenge.bonus;
+   ach("challenge","每日挑戰完成："+G.challenge.n);
+   floatTxt("🎯 挑戰獎金 +$"+G.challenge.bonus,30,12,"#0b6b4f");
+ }
+}
+function renderBars(){
+ var p=clamp(G.patience/G.patienceMax*100,0,100);
+ $("patienceFill").style.width=p+"%";
+ $("patienceNum").textContent=Math.ceil(G.patience)+" 秒";
+ $("patienceNum").style.color=G.patience<12?"#d92b20":"";
+ $("satFill").style.width=G.sat+"%";
+ $("satNum").textContent=Math.round(G.sat)+"%";
+ var mt=moodTierOf(G.mood);
+ $("moodFill").style.width=G.mood+"%";
+ $("moodFill").style.background=mt.color;
+ $("moodNum").textContent=mt.emoji+" "+mt.label+" "+Math.round(G.mood);
+ $("moodBadge").textContent=mt.emoji;
+ if(G.demand){$("demandPatFill").style.width=p+"%";$("demandPatNum").textContent=Math.ceil(G.patience)+" 秒";
+  $("demandMoodFill").style.width=G.mood+"%";$("demandMoodFill").style.background=mt.color;
+  $("demandMoodNum").textContent=mt.emoji+" "+Math.round(G.mood);}
+ $("face").style.background=mt.faceBg;
+ $("face").classList.toggle("angry",(G.patience<12&&G.phase==="repair")||G.phase==="rage"||G.nearRage||(G.mood<40&&G.phase==="repair"));
+}
+
+/* ----- 客人爆氣開扁：失誤太多或等到不耐煩 ----- */
+function temperOf(){
+ var c=G.cust||{};
+ if(c.name==="家豪"||c.name==="國強")return{threshold:2,chance:.95};
+ if(c.name==="春嬌"||c.patience>=1.3)return{threshold:4,chance:.18};
+ if(G.first)return{threshold:3,chance:.5};
+ if(c.patience<=.65||c.strict)return{threshold:2,chance:.78};
+ if(c.patience<=.9)return{threshold:3,chance:.62};
+ if(c.patience>=1.1)return{threshold:3,chance:.3};
+ return{threshold:3,chance:.5};
+}
+function checkRageFromError(){
+ if(G.phase!=="repair")return false;
+ G.errorsSinceRage++;
+ var limit=temperOf().threshold+G.rageCount*2;
+ if(G.mood<25)limit=Math.max(1,limit-1);
+ if(G.mood>=80)limit+=1;
+ if(G.errorsSinceRage>=limit){triggerRageFight("errors");return true;}
+ if(G.errorsSinceRage===limit-1){
+   G.nearRage=true;
+   say("師傅你到底行不行！再出錯一次，我真的要翻臉了！");
+   floatTxt("💢 客人快爆氣了！再失誤就開扁！",14,4);
+   sfx("bad");
+ }
+ return false;
+}
+function triggerRageFight(reason){
+ if(G.phase!=="repair")return;
+ G.phase="rage";G.rageReason=reason;G.rageCount++;G.errorsSinceRage=0;G.nearRage=false;
+ stopTimer();G.demand=null;$("demand").classList.remove("on");
+ G.selTool=null;
+ Array.prototype.forEach.call($("tools").children,function(b){b.classList.remove("sel")});
+ $("face").classList.add("angry");
+ say(reason==="mood"?pick(["我心情爛到爆炸了！不修了，先開扁再說！！","忍無可忍！今天這口氣我吞不下去，開扁！"]):reason==="patience"
+   ?pick(["等到天荒地老了！我的耐心到極限了，先開扁再說！","不修了！等這麼久，師傅你先吃我一拳！","我忍很久了！今天不扁你我不走！"])
+   :pick(["師傅你到底行不行！一直出錯，先扁你一頓再說！","修成這樣還敢開店？來，單挑！","我的車被你亂修，我忍不下去了，開扁！"]));
+ floatTxt("💢 "+G.cust.name+" 爆氣了！！",28,4);
+ $("stage").classList.add("quake");
+ sfx("bad");renderBars();
+ setTimeout(function(){
+   if(!(G.event&&G.event.fx==="quake"))$("stage").classList.remove("quake");
+   if(G.phase==="rage")startFight("rage");
+ },1250);
+}
+function patienceExpired(){
+ if(G.phase!=="repair")return;
+ var chance=temperOf().chance+Math.min(.05,G.custIdx*.006);
+ chance+=G.mood<30?.25:G.mood<45?.12:G.mood>=75?-.3:0;
+ if(G.rageCount>0)chance*=.55;
+ if(Math.random()<Math.min(.97,chance))triggerRageFight("patience");
+ else customerLeaves();
+}
+/* ----- 客人中途提問 ----- */
+function spawnDemand(force){
+ if(G.phase!=="repair"||G.demand)return;
+ /* 心情越差、越後段的客人，問題越刁難 */
+ var harshChance=G.mood<25?.85:G.mood<45?.65+G.custIdx*.02:G.mood<60?.18+G.custIdx*.02:(G.custIdx>=7?.12:0);
+ var harsh=Math.random()<Math.min(.9,harshChance);
+ var src=harsh?HARSH_DEMANDS:DEMANDS;
+ var used=harsh?G.usedHarsh:G.usedDemands;
+ var pool=src.filter(function(d,i){return used.indexOf(i)<0});
+ if(!pool.length){used.length=0;pool=src.slice();}
+ var d=pick(pool);
+ used.push(src.indexOf(d));
+ G.demandHarsh=harsh;G.demandEscalated=0;
+ G.demand=d;G.demandMax=Math.max(4.5,(9-G.custIdx*.4)*(G.mood<40?.72:G.mood>=80?1.15:1));G.demandLeft=G.demandMax;
+ say(d.q);
+ $("demandHead").textContent=harsh?"💢 "+G.cust.name+" 開始刁難了！":"✋ "+G.cust.name+" 打斷你了！";
+ $("demandCard").classList.toggle("harsh",harsh);
+ $("demandQ").textContent="「"+d.q+"」";
+ var opts=d.opts.map(function(o,i){return{o:o,i:i}});
+ opts.sort(function(){return Math.random()-.5});
+ $("demandOpts").innerHTML=opts.map(function(x){
+   return '<button class="demandOpt" data-i="'+x.i+'">👉 '+x.o.t+"</button>";
+ }).join("");
+ Array.prototype.forEach.call($("demandOpts").children,function(b){
+   b.onclick=function(){answerDemand(parseInt(b.getAttribute("data-i"),10))};
+ });
+ $("demandFill").style.width="100%";
+ $("demandTimer").textContent="⏳ 快回答！拖太久客人會更火大";
+ $("demand").classList.add("on");
+ renderBars();
+ try{$("demandCard").focus({preventScroll:true})}catch(e){}
+ sfx("hit");
+}
+function closeDemand(){
+ G.demand=null;$("demand").classList.remove("on");
+ G.nextDemandIn=Math.max(3.2,(rnd(12,17)-G.custIdx*1.05)*moodDemandMul()*(G.upgrades.dog?1.35:1));
+}
+function answerDemand(i){
+ if(!G.demand||G.phase!=="repair")return;
+ var d=G.demand,o=d.opts[i];
+ /* 回答速度：快答心情回升、拖太久（或被催過）心情更差、問題更刁難 */
+ var ratio=G.demandMax?G.demandLeft/G.demandMax:0;
+ var fast=!G.demandEscalated&&ratio>=.55,slow=!!G.demandEscalated||ratio<=.25;
+ closeDemand();
+ if(o.sat)G.sat=clamp(G.sat+o.sat,0,100);
+ if(o.tip)G.tipBonus+=o.tip;
+ if(o.pat)addPatience(o.pat);
+ var moodDelta=Math.round((o.sat||0)*.9)+(fast?4:0)-(slow?(o.sat<=-8?5:4):0);
+ addMood(moodDelta,true);
+ if(G.phase!=="repair")return; /* 答到心情歸零直接爆氣，後面的回覆台詞不要蓋掉 */
+ if(o.sat>=6&&G.mood>=75){G.tipBonus+=40;floatTxt("😍 心情好，小費加碼 +$40",22,32,"#0b6b4f");}
+ if(o.sat<=-8&&G.mood<50){G.nextDemandIn=Math.min(G.nextDemandIn,rnd(2.5,4));floatTxt("💢 越想越氣，問題一個接一個！",12,32);}
+ if(slow&&G.mood<60)G.nextDemandIn=Math.min(G.nextDemandIn,rnd(3,5));
+ if(o.sat>=6&&G.mood>=70)G.nextDemandIn*=1.4;
+ if(fast&&o.sat>=6)G.nextDemandIn*=1.25;
+ say(o.reply);
+ if(o.sat>=6){floatTxt("😊 客人滿意！"+(fast?" 答得快，心情回升！":"")+(o.tip>0?" 小費 +$"+o.tip:""),22,10,"#0b6b4f");sfx("ok");}
+ else if(o.sat<=-8){floatTxt("😤 客人更不爽了…"+(slow?" 還拖這麼久！":""),24,10);sfx("bad");}
+ else floatTxt(slow?"💢 拖太久了，客人心情更差":"💬 客人點點頭",slow?18:36,10,slow?"#d92b20":"#7a5a00");
+ /* 順便檢查：真的多一個檢查步驟（只在修車步驟階段、且答應時） */
+ if(d.check&&i===0&&G.stage==="steps"){
+   G.stepsList.splice(G.stepIdx,0,{tool:d.check.tool,part:d.check.part,label:d.check.label});
+   var hasTool=false;
+   Array.prototype.forEach.call($("tools").children,function(b){if(b.getAttribute("data-tool")===d.check.tool)hasTool=true});
+   if(!hasTool){G.selTool=null;buildTools();}
+   floatTxt("🔍 多了檢查步驟："+d.check.label,20,20,"#0b6b4f");
+ }
+ renderAll();
+}
+function escalateDemand(){
+ if(!G.demand)return;
+ G.demandEscalated=(G.demandEscalated||0)+1;
+ G.sat=clamp(G.sat-6,0,100);addPatience(-4);
+ $("demandHead").textContent=G.demandEscalated>=2?"🤬 "+G.cust.name+" 快翻臉了！！":"💢 師傅你有沒有在聽我講話啦！";
+ $("demandCard").classList.add("harsh");
+ var card=$("demandCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+ /* 倒數重置但更短，問題不消失——不回答就不能繼續修 */
+ G.demandMax=Math.max(3.5,G.demandMax*.75);G.demandLeft=G.demandMax;
+ $("demandFill").style.width="100%";
+ sfx("bad");
+ addMood(-10,true); /* 心情歸零會直接爆氣開扁，對話框隨之關閉 */
+ renderBars();
+}
+function startTimer(){
+ stopTimer();
+ G.timer=setInterval(function(){
+   if(G.phase!=="repair")return;
+   var drain=.1*(1+G.custIdx*.045)*(G.upgrades.wrench?.72:1)*(G.upgrades.sofa?.85:1)*moodDrainMul();
+   if(G.demand)drain*=1.35; /* 被打斷晾著等回答，耐心掉更快 */
+   G.patience-=drain;
+   G.moodSayCd=Math.max(0,(G.moodSayCd||0)-.1);
+   var prat=G.patience/G.patienceMax;
+   if(G.demand)addMood(-(.07+(100-G.mood)/100*.08)*(1+G.custIdx*.04),true); /* 打斷期間心情持續流失，心情越差掉越快 */
+   else if(prat<.3)addMood(-.07*(prat<.15?1.7:1));
+   else if(prat>.55&&G.mood<78)addMood(.012);
+   /* 客人不斷冒新問題 */
+   if(G.demand){
+     G.demandLeft-=.1;
+     $("demandFill").style.width=clamp(G.demandLeft/G.demandMax*100,0,100)+"%";
+     $("demandTimer").textContent="⏳ 還剩 "+Math.max(0,G.demandLeft).toFixed(1)+" 秒 — 耐心跟心情還在掉！";
+     if(G.demandLeft<=0)escalateDemand();
+   }else{
+     G.nextDemandIn-=.1;
+     if(G.nextDemandIn<=0)spawnDemand();
+   }
+   if(G.phase==="repair"&&!G.demand&&G.patience<14&&!G.nagged){G.nagged=true;say(G.cust.nag);floatTxt("😤 客人快爆發了！",30,4)}
+   if(G.phase==="repair"&&!G.demand&&G.patience<=6&&!G.lowWarned){G.lowWarned=true;G.nearRage=true;floatTxt("💢 耐心見底，再等下去要開扁了！",14,4);sfx("bad");}
+   if(G.patience<=0){G.patience=0;renderBars();patienceExpired();return;}
+   renderBars();
+ },100);
+}
+function stopTimer(){if(G.timer){clearInterval(G.timer);G.timer=null}}
+
+/* ---------- 修車操作 ---------- */
+function tapPart(part,btn){
+ if(G.phase!=="repair"||G.stage!=="steps"||G.demand)return;
+ var s=curStep();
+ if(!G.selTool){floatTxt("先選工具啦！",38,20);sfx("bad");return;}
+ if(G.selTool===s.tool&&part===s.part){
+   /* 正確 */
+   G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.custMaxCombo=Math.max(G.custMaxCombo||0,G.combo);
+   if(G.combo>=10)ach("combo10","10 連擊！師傅手速驚人");
+   if(G.combo>=5)$("combo").classList.add("pop");
+   btn.classList.remove("hit");void btn.offsetWidth;btn.classList.add("hit");
+   sfx("ok");
+   var fxTxt={drain:"🛢️ 舊機油流出來了…",pump:"💨 輪胎鼓起來了！",oilcan:"🧴 新機油加好加滿",key:"🔑 轟隆隆——發動了！",plug:"🍬 補胎條塞進去了",spray:"🫧 找到漏氣點了！"}[s.tool]||"✅ "+s.label+" 完成！";
+   floatTxt(fxTxt,32,26,"#0b6b4f");addMood(G.combo>=5?3:1.5,true);
+   if(G.combo>=3)floatTxt("🔥 "+G.combo+" 連擊",62,10);
+   G.stepIdx++;G.selTool=null;
+   Array.prototype.forEach.call($("tools").children,function(b){b.classList.remove("sel")});
+   /* 突發狀況：修到一半隨機發生，後段更頻繁 */
+   if(G.stepIdx>=1&&G.midCount<(G.custIdx>=6?3:2)&&Math.random()<.13+G.custIdx*.022){
+     G.midCount++;var ev=pick(MID_EVENTS);
+     setTimeout(function(){if(G.phase==="repair"){floatTxt(ev.t,6,2);ev.fx();renderBars();}},450);
+   }
+   if(G.stepIdx>=G.stepsList.length){
+     if(G.jobIdx<G.jobs.length-1){G.jobIdx++;G.stepIdx=0;G.stepsList=curJob().steps.slice();G.stage="diagnose";G.quizErrors=0;say("還有一個問題，師傅拜託了！先幫我看看是什麼毛病");buildTools();startStage();renderAll();return;}
+     finishRepair();return;
+   }
+   renderAll();
+ }else{
+   /* 錯誤 */
+   G.errors++;
+   if(G.combo>=3)floatTxt("💔 連擊中斷！",40,14);
+   G.combo=0;
+   var dmg=(11+G.custIdx*1.2+(G.cust.strict?5:0))*(G.upgrades.lift?.5:1)*(G.upgrades.toolbox?.7:1);
+   G.sat=clamp(G.sat-dmg,0,100);
+   if(!G.upgrades.apprentice)addPatience(-(3+G.custIdx*.4));
+   addMood(G.upgrades.apprentice?-4:-9,true);
+   say(pick(WRONG_LINES));
+   floatTxt("❌ 不是這樣啦！",36,24);
+   sfx("bad");
+   var wrap=$("scooterWrap");wrap.style.transform="translateX(-50%) rotate(-1.5deg)";
+   setTimeout(function(){wrap.style.transform=""},180);
+   checkRageFromError();
+   renderAll();
+ }
+}
+function gradeOf(){
+ var score=G.sat*.55+clamp(G.patience/G.patienceMax*100,0,100)*.25+G.mood*.2-G.errors*4;
+ return score>=85?"S":score>=68?"A":score>=48?"B":"C";
+}
+function finishRepair(){
+ G.phase="done";stopTimer();G.demand=null;$("demand").classList.remove("on");
+ var grade=gradeOf();
+ var price=totalPrice();
+ var haggleFactor=1;
+ var evHaggle=G.event&&G.event.haggle?G.event.haggle:1;
+ if(G.mood<80&&G.cust.haggle<1&&Math.random()<.75)haggleFactor=G.cust.haggle;
+ if(G.mood<40)haggleFactor*=.92;
+ if(G.upgrades.pos)haggleFactor=1-(1-haggleFactor)*.5;
+ price=Math.round(price*haggleFactor*evHaggle/10)*10;
+ var tipMul=G.cust.tip*(G.event?G.event.tip:1)*(G.upgrades.parts?1.4:1)*(G.upgrades.neon?1.25:1)*(1+(G.rep-3)*.08)*(G.mood>=80?1.35:G.mood>=60?1.1:G.mood>=40?.8:G.mood>=20?.5:.25);
+ var tipBase={S:.55,A:.35,B:.15,C:0}[grade];
+ var tip=Math.round((totalPrice()*tipBase*tipMul+G.tipBonus+(G.event&&G.event.bonus?G.event.bonus:0)+Math.min(G.custMaxCombo||0,10)*8)/10)*10;
+ if(G.sat<35)tip=0;
+ if(G.rageCalmed)tip=Math.round(tip*.45/10)*10;
+ var pay={price:price,tip:tip,grade:grade,haggled:haggleFactor<1||evHaggle<1,rageCalmed:G.rageCalmed,mood:Math.round(G.mood),moodLabel:moodTierOf(G.mood).emoji+" "+moodTierOf(G.mood).label};
+ /* 成就/統計 */
+ G.served++;if(grade==="S")G.sCount++;
+ if(G.mood>=80){G.happyCount++;if(G.happyCount>=3)ach("moodMaster","心情大師：讓 3 位客人心情超好離開");}
+ if(G.jobs.indexOf("oil")>=0)G.oilCount++;
+ if(G.jobs.indexOf("tire")>=0)ach("tire1","第一次補胎成功");
+ if(G.errors===0){G.cleanCount++;G.cleanStreak++;if(G.cleanStreak>=5)ach("clean5","連修 5 台零失誤");if(G.cleanStreak>=3)ach("clean3","連修 3 台零失誤");}
+ else G.cleanStreak=0;
+ if(G.event&&G.event.id==="quake")ach("quake","地震中修完車，穩如泰山");
+ if(grade==="S")ach("s1","拿到 S 評級");
+ if(G.cust.name==="家豪")ach("jiahao","修好家豪的車，外送不遲到");
+ say(G.cust.thanks);
+ $("scooterWrap").classList.add("fixed");
+ floatTxt("💨 轟隆隆——修好了！",26,18,"#0b6b4f");
+ sfx("engine");coinBurst();
+ checkChallenge();
+ /* 奧客鬧事？ */
+ var aokeChance=G.first?0:((G.sat<45?.32+G.custIdx*.03:.06+G.custIdx*.02)+(G.cust.haggle<.85?.08+G.custIdx*.012:0))*(G.upgrades.cam?.4:1)*(G.mood<35?1.7:G.mood>=80?.45:1);
+ if(Math.random()<aokeChance){
+   G.pendingPay=pay;
+   setTimeout(function(){
+     $("aokeBody").innerHTML="😤 <b>"+G.cust.name+"</b> 修完翻臉不認人：<br>「這什麼爛技術，我一毛都不付！還要砸你店！」";
+     $("aokeOv").classList.add("on");sfx("bad");
+   },1100);
+ }else{
+   setTimeout(function(){showResult(pay,"🎉 修好了！")},1100);
+ }
+ renderAll();
+}
+function customerLeaves(){
+ G.phase="done";stopTimer();G.demand=null;$("demand").classList.remove("on");G.lost++;G.cleanStreak=0;G.rep=clamp(G.rep-.5,0,5);
+ say("等太久了，我去別間修啦！");
+ floatTxt("💨 客人氣走了…",34,16);
+ sfx("bad");
+ setTimeout(function(){showResult({price:0,tip:0,grade:"C",left:true},"😤 客人走掉了")},900);
+}
+function applyPay(pay){
+ var total=pay.price+pay.tip;
+ G.wallet+=total;G.dayIncome+=total;
+ if(pay.grade==="S"||pay.grade==="A")G.rep=clamp(G.rep+.25,0,5);
+ checkChallenge();
+ var m=$("hudMoney");m.classList.remove("bump");void m.offsetWidth;m.classList.add("bump");
+ return total;
+}
+function shopCardHTML(){
+ var s=SHOP[G.shopIdx%SHOP.length];G.shopIdx++;
+ var who=G.cust?G.cust.name:"客人";
+ s._si=((s._si||0)+1)%s.scenes.length;
+ var scene=s.scenes[s._si].replace(/\{name\}/g,who);
+ return{href:s.u,html:'<span class="ic">'+s.i+"</span>"+s.n+"<br>"+scene+"<br>"+s.price};
+}
+function showResult(pay,title){
+ var total=applyPay(pay);
+ $("grade").textContent=pay.left?"💨":pay.grade;
+ $("grade").style.fontSize=pay.left?"64px":"96px";
+ $("resultTitle").textContent=title;
+ var lines="";
+ if(pay.left)lines="客人等到翻臉，騎去別間了<br>名聲下降 ⭐";
+ else{
+   lines="工錢 <b>$"+pay.price.toLocaleString()+"</b>"+(pay.haggled?"（被殺價了…）":"")+"<br>小費 <b>$"+pay.tip.toLocaleString()+"</b>"+(pay.rageCalmed?"（打過一架，小費打折了…）":"")+((G.custMaxCombo||0)>=3&&pay.tip>0?"（含 "+G.custMaxCombo+" 連擊加成）":"");
+   lines+='<br>入帳 <span class="big">$'+total.toLocaleString()+"</span>";
+   lines+="<br>"+({S:"客人讚不絕口：師傅你是神！",A:"客人很滿意，下次還來",B:"客人勉強接受",C:"客人碎念著騎走了"} )[pay.grade];
+   if(pay.moodLabel)lines+="<br>客人心情："+pay.moodLabel+(pay.mood>=80?"（小費加碼！）":pay.mood<40?"（小費縮水…）":"");
+ }
+ $("resultBody").innerHTML=lines;
+ G.refreshCount=0;
+ drawShopOffer();
+ renderUpgrades();renderAll();
+ $("resultOv").classList.add("on");
+ if(total>0)sfx("coin");
+}
+/* ----- 裝備商店：每次結算隨機抽 5 個升級 + 1 張商品卡湊 6 格，可付費刷新 ----- */
+function unownedUpgrades(){return UPGRADES.filter(function(u){return !G.upgrades[u.id]})}
+function drawShopOffer(){
+ var pool=unownedUpgrades().slice(),offer=[];
+ while(offer.length<5&&pool.length){
+   var total=0;pool.forEach(function(u){total+=RARITY[u.r].w});
+   var roll=Math.random()*total,picked=pool[0];
+   for(var i=0;i<pool.length;i++){roll-=RARITY[pool[i].r].w;if(roll<=0){picked=pool[i];break;}}
+   offer.push(picked.id);pool.splice(pool.indexOf(picked),1);
+ }
+ G.shopOffer=offer;
+ G.currentShop=shopCardHTML();
+ /* 6 格位置也洗牌，商品卡不固定在最後一格 */
+ G.shopOrder=offer.map(function(id){return "u:"+id}).concat(["s"]);
+ for(var j=G.shopOrder.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),tmp=G.shopOrder[j];G.shopOrder[j]=G.shopOrder[k];G.shopOrder[k]=tmp;}
+}
+function refreshCost(){return 100+G.refreshCount*50}
+function renderUpgrades(){
+ var cells=G.shopOrder.map(function(tok,idx){
+   var delay=' style="animation-delay:'+(idx*45)+'ms"';
+   if(tok==="s")return '<a class="shopCard deal"'+delay+' target="_blank" rel="noopener" title="長按複製連結" href="'+G.currentShop.href+'">'+G.currentShop.html+"</a>";
+   var u=UPGRADES.filter(function(x){return x.id===tok.slice(2)})[0];
+   var owned=G.upgrades[u.id];
+   return '<button class="upg deal r-'+u.r+(owned?" owned":"")+'"'+delay+' data-upg="'+u.id+'" '+((owned||G.wallet<u.cost)?"disabled":"")+'>'
+     +'<span class="rare">'+RARITY[u.r].label+"</span>"
+     +'<span class="ic">'+u.i+"</span>"+u.n+"<br>"+u.d+"<br>"
+     +(owned?"✅ 已升級":'<span class="price">$'+u.cost.toLocaleString()+"</span>")+"</button>";
+ });
+ /* 升級全買完時補滿 6 格 */
+ while(cells.length<6)cells.push('<button class="upg owned" disabled><span class="ic">🏆</span>全部升級完成<br>格鬥機車行天下第一</button>');
+ $("upgrades").innerHTML=cells.join("");
+ Array.prototype.forEach.call($("upgrades").querySelectorAll("button.upg[data-upg]"),function(b){
+   b.onclick=function(){
+     var u=UPGRADES.filter(function(x){return x.id===b.getAttribute("data-upg")})[0];
+     if(G.wallet<u.cost||G.upgrades[u.id])return;
+     G.wallet-=u.cost;G.upgrades[u.id]=true;sfx("coin");
+     ach("upg","店面升級："+u.n);
+     if(u.id==="lift")$("lift").classList.add("on");
+     if(u.id==="parts"||u.id==="neon"){$("sign").classList.add("neon");$("shopDeco").textContent="🛞🔩🧰🏆✨"}
+     if(u.id==="wrench")$("shopDeco").textContent="🛞🔩🧰🔌";
+     if(u.id==="dog")$("shopDeco").textContent="🛞🔩🧰🐶";
+     if(u.id==="apprentice")$("shopDeco").textContent="🛞🔩🧰🧑‍🔧";
+     renderUpgrades();renderAll();
+   };
+ });
+ /* 刷新按鈕：第一次 $100，之後每次 +$50；錢不夠或沒新貨就灰掉 */
+ var cost=refreshCost(),btn=$("refreshBtn");
+ var left=unownedUpgrades().filter(function(u){return G.shopOffer.indexOf(u.id)<0}).length;
+ if(left<=0){btn.disabled=true;$("refreshCost").textContent="沒有更多裝備了";}
+ else if(G.wallet<cost){btn.disabled=true;$("refreshCost").textContent="換一批 $"+cost+"（錢不夠）";}
+ else{btn.disabled=false;$("refreshCost").textContent="換一批 $"+cost;}
+}
+$("refreshBtn").onclick=function(){
+ var cost=refreshCost();
+ if(G.wallet<cost||!unownedUpgrades().some(function(u){return G.shopOffer.indexOf(u.id)<0}))return;
+ G.wallet-=cost;G.refreshCount++;sfx("coin");
+ var prev=G.shopOffer.slice().sort().join(",");
+ for(var t=0;t<6;t++){drawShopOffer();if(G.shopOffer.slice().sort().join(",")!==prev)break;}
+ renderUpgrades();renderAll();
+};
+$("nextBtn").onclick=function(){
+ $("resultOv").classList.remove("on");
+ G.first=false;G.custIdx++;
+ if(G.custIdx>=10)dayEnd();
+ else nextCustomer();
+};
+
+/* ---------- 打架：2D 格鬥（快打旋風風） ---------- */
+var F=null;
+var INPUT={left:false,right:false,crouch:false,block:false};
+var GROUND=228,ARENA_W=480;
+var ATTACKS={
+ light:{range:64,dmg:[6,9],cd:.32,startup:.07,dur:.2,kb:120,hurt:.18,en:11,label:"輕拳"},
+ heavy:{range:68,dmg:[13,18],cd:.68,startup:.17,dur:.34,kb:300,hurt:.36,en:17,label:"重拳"},
+ kick:{range:82,dmg:[9,13],cd:.5,startup:.11,dur:.28,kb:210,hurt:.26,en:14,label:"踢擊"}
+};
+var PLAYER_SKILLS=[
+ {id:"wrench",n:"扳手旋風",i:"🛠️"},
+ {id:"oil",n:"機油噴射",i:"🧴"},
+ {id:"tire",n:"輪胎滾滾",i:"🛞"}
+];
+function enemyPower(mode,nameOverride,scale){
+ var name=nameOverride||G.cust.name;
+ scale=scale||1;
+ var table={
+  "家豪":{mul:1.24,atk:1.08,speed:1.3,block:.28,aggro:.82,boss:true,title:"👑 BOSS・外送拳王"},
+  "國強":{mul:1.3,atk:1.16,speed:1.15,block:.3,aggro:.78,boss:true,title:"👑 BOSS・健身教練"},
+  "志明":{mul:1.12,atk:1.08,speed:1.28,block:.2,aggro:.7,title:"🏍️ 山道快拳"},
+  "俊傑":{mul:1.1,atk:1.06,speed:1.2,block:.22,aggro:.68,title:"🏍️ 改車格鬥家"},
+  "建國":{mul:1.08,atk:1.0,speed:.85,block:.4,aggro:.46,title:"👴 太極老拳（超會擋）"},
+  "淑芬":{mul:1.0,atk:.92,speed:1.0,block:.44,aggro:.5,title:"🛡️ 殺價護盾（超會擋）"},
+  "美玉":{mul:.98,atk:.88,speed:.96,block:.44,aggro:.5,title:"🛡️ 比價護盾（超會擋）"},
+  "春嬌":{mul:1.06,atk:1.0,speed:.88,block:.24,aggro:.55,title:"👵 阿嬤的菜籃拳"},
+  "阿珠":{mul:1.1,atk:1.06,speed:.98,block:.22,aggro:.6,title:"🧺 市場攤販之力"},
+  "文雄":{mul:1.06,atk:1.0,speed:1.02,block:.2,aggro:.6,title:"🚕 老司機拳法"}
+ };
+ var p=table[name]||{mul:.96,atk:.94,speed:.96,block:.16,aggro:.54,title:""};
+ var i=G.custIdx;
+ var lv=1+Math.round(i*.9)+(p.boss?2:0)+((mode==="aoke"||mode==="rage")?1:0);
+ /* 難度曲線：第 1 位客人最弱，之後每位慢慢變強。客人再強一截：
+    血量/攻擊約 +20%，但漲幅隨順位爬升（前 2–3 位約 +10–13% 仍打得贏，
+    中後段漲滿約 +18–22%、Boss 再多一點，要技能+格擋+裝備才打得贏） */
+ var ramp=1.10+i*.0135+(p.boss?.025:0);
+ return{hp:Math.round((96+i*13+((mode==="aoke"||mode==="rage")?14+i*2:0))*p.mul*scale*ramp),lv:lv,boss:!!p.boss,title:p.title,
+  atk:p.atk*(.88+i*.065)*(.75+.25*scale)*ramp,speed:(112+i*7.5)*p.speed*(1.04+Math.min(i,9)*.008),
+  block:clamp(p.block*.94+i*.019,.09,.52),aggro:clamp(p.aggro*.92+i*.038,.38,.90),
+  think:Math.max(.15,.37-i*.024-(p.boss?.05:0)),
+  cdMul:(1.04-i*.042)*(p.boss?.84:1),startupMul:(1.08-i*.036)*(p.boss?.88:1),
+  enRegen:1.9+i*.19,skill:Math.min(.95,.53+i*.055)};
+}
+function playerDmgMul(){return (G.upgrades.glove?1.5:1.15)*(G.upgrades.wrench?1.1:1)}
+function mkFighter(x,isPlayer,hp,color,face,name,pw){
+ return{x:x,y:GROUND,vx:0,vy:0,face:isPlayer?1:-1,hp:hp,maxHp:hp,energy:0,isPlayer:isPlayer,
+  team:isPlayer?"p":"e",name:name||"師傅",pw:pw||{atk:1,speed:185,block:0,aggro:0,think:.3,cdMul:1,startupMul:1,enRegen:3.6,skill:0},
+  color:color,faceEmoji:face,cd:0,hurtT:0,stunT:0,fallT:0,atkAnim:null,blocking:false,crouching:false,
+  walkPhase:0,moving:false,dead:false,aiMove:0,aiBlockT:0,aiCrouchT:0,nextThink:rnd(0,.3),skillCd:0,target:null};
+}
+var MELEE_GUESTS=[
+ {name:"老闆娘",face:"👩‍🍳",line:"老闆娘拿著鍋鏟衝出來：「誰在店裡打架！」見人就打！"},
+ {name:"路人阿伯",face:"👴",line:"路人阿伯看熱鬧看到加入戰局：「少年仔，算我一份！」"},
+ {name:"隔壁店老闆",face:"🧔",line:"隔壁店老闆衝過來：「吵死了！要打一起打！」"}
+];
+function aliveEnemies(){return F.fighters.filter(function(f){return f.team==="e"&&!f.dead})}
+function nearestEnemy(from){
+ var best=null,bd=1e9;
+ aliveEnemies().forEach(function(f){var d=Math.abs(f.x-from.x);if(d<bd){bd=d;best=f}});
+ return best;
+}
+function startFight(mode){
+ G.fights++;G.phase="fight";stopTimer();$("demand").classList.remove("on");
+ $("aokeOv").classList.remove("on");
+ var pw=enemyPower(mode);
+ var enemyColors=["#d92b20","#9b59d0","#f5a623","#2b7de2","#ef6aa5"];
+ var player=mkFighter(110,true,150+(G.upgrades.sandbag?40:0),"#0b6b4f","😤","師傅",null);
+ var enemy=mkFighter(360,false,pw.hp,pw.boss?"#7a1020":pick(enemyColors),G.cust.face,G.cust.name,pw);
+ var fighters=[player,enemy];
+ /* 多方混戰：約 1/4 場次觸發，後段更高；客人之間也會互打 */
+ var meleeChance=G.custIdx===0?.08:Math.min(.4,.2+G.custIdx*.025);
+ var meleeLine="";
+ if(Math.random()<meleeChance){
+   var extraCount=(G.custIdx>=5&&Math.random()<.45)?2:1;
+   var guestPool=CUSTOMERS.filter(function(c){return c.name!==G.cust.name});
+   var spots=[285,425];
+   for(var gi=0;gi<extraCount;gi++){
+     var guest;
+     if(Math.random()<.4){guest=pick(MELEE_GUESTS);meleeLine=guest.line;}
+     else{var gc=pick(guestPool);guest={name:gc.name,face:gc.face,line:"等修車的"+gc.name+"也加入戰局：「我等很久了，算我一份！」"};meleeLine=guest.line;}
+     var gpw=enemyPower(mode,guest.name,.65);
+     fighters.push(mkFighter(spots[gi],false,gpw.hp,pick(enemyColors),guest.face,guest.name,gpw));
+   }
+ }
+ F={mode:mode,pw:pw,t:0,time:fighters.length>2?60:45,over:false,raf:0,lastTs:0,events:[],projectiles:[],particles:[],hazards:[],
+    comboSide:null,comboCount:0,comboUntil:0,skillIdx:0,enraged:false,hits:0,dodges:0,
+    fighters:fighters,enemyCount:fighters.length-1,nextEventAt:rnd(9,14),blackoutUntil:0,
+    player:player,enemy:enemy};
+ INPUT={left:false,right:false,crouch:false,block:false};
+ $("enemyName").textContent=G.cust.face+" "+G.cust.name;
+ var tag=$("powerTag");
+ tag.textContent=(F.enemyCount>1?"🤜🤛 多方混戰！師傅 vs "+F.enemyCount+" 人　":"")+"⚔️ 戰力 Lv."+pw.lv+(pw.title?"　"+pw.title:"")+"　血量 "+pw.hp;
+ tag.className=pw.boss||F.enemyCount>1?"boss":"";tag.id="powerTag";
+ $("koDisp").className="";$("skillBanner").className="";$("comboDisp").className="";
+ $("fightLog").textContent=F.enemyCount>1
+   ?"🤜🤛 "+meleeLine+" 打贏獎勵加倍，攻擊會打最近的敵人！"
+   :(pw.boss
+   ?"⚠️ "+G.cust.name+" 是 Boss 級！會連招會放技能，小心！"
+   :(mode==="rage"?"💢 客人爆氣先動手！打贏他冷靜下來繼續修、乖乖付錢；打輸賠醫藥費！"
+   :(mode==="aoke"?"奧客先動手！扁回去，記得格擋和放技能！":"你先動手了！客人可不是吃素的！")));
+ $("fightOv").classList.add("on");
+ if(pw.boss)sfx("bad");
+ updateFightHud();drawArena();
+ F.lastTs=performance.now();
+ F.raf=requestAnimationFrame(fightLoop);
+}
+function fightLater(delay,fn){if(F)F.events.push({at:F.t+delay,fn:fn})}
+function banner(txt){
+ var b=$("skillBanner");b.textContent=txt;b.className="on";
+ setTimeout(function(){b.className=""},950);
+}
+function fightLog(txt){$("fightLog").textContent=txt}
+function spawnParticles(x,y,txts,n){
+ for(var i=0;i<n;i++)F.particles.push({x:x,y:y,vx:rnd(-130,130),vy:rnd(-190,-40),life:rnd(.45,.85),txt:pick(txts),size:rnd(15,26)});
+}
+function dmgNum(x,y,txt,color){
+ F.particles.push({x:x,y:y,vx:rnd(-25,25),vy:-95,life:.8,txt:txt,size:21,color:color});
+}
+
+/* ----- 攻擊與技能 ----- */
+function doAttack(att,foe,type){
+ if(!F||F.over||att.dead||att.cd>0||att.hurtT>0||att.stunT>0||att.fallT>0)return false;
+ var a=ATTACKS[type];
+ att.cd=a.cd*(att.isPlayer?.92:att.pw.cdMul);att.atkAnim={type:type,t:0,dur:a.dur};att.blocking=false;
+ if(att.isPlayer)F.hits++;
+ sfx("hit");
+ fightLater(a.startup*(att.isPlayer?1:att.pw.startupMul),function(){
+   if(!F||F.over||foe.dead)return;
+   var dist=Math.abs(foe.x-att.x);
+   var foeAir=GROUND-foe.y;
+   var attAir=GROUND-att.y;
+   if(dist>a.range+14)return;                       /* 打空 */
+   if(foeAir>74&&type!=="kick")return;              /* 對方跳太高，輕重拳打不到 */
+   if(attAir>74&&foeAir<20&&type!=="kick")return;
+   var dmg=rnd(a.dmg[0],a.dmg[1]);
+   if(att.isPlayer)dmg*=playerDmgMul();else dmg*=att.pw.atk*((att===F.enemy&&F.enraged)?1.24:1);
+   var crit=Math.random()<(att.isPlayer?.12:.075);
+   if(crit)dmg*=att.isPlayer?1.5:1.35;
+   applyHit(att,foe,dmg,a.kb,a.hurt,crit,type);
+ });
+ return true;
+}
+function applyHit(att,foe,dmg,kb,hurt,crit,label){
+ if(foe.dead)return;
+ var blocked=foe.blocking&&foe.y>=GROUND-1&&foe.stunT<=0;
+ var dir=foe.x>=att.x?1:-1;
+ if(blocked){
+   if(foe.isPlayer&&G.upgrades.armor)dmg*=.7;
+   var chip=Math.max(1,Math.round(dmg*.12));
+   foe.hp-=chip;foe.vx=dir*kb*.35;
+   foe.energy=clamp(foe.energy+(foe.isPlayer?10:6),0,100);att.energy=clamp(att.energy+(att.isPlayer?8:4),0,100);
+   spawnParticles(foe.x-dir*26,foe.y-62,["🛡️","✨"],3);
+   dmgNum(foe.x,foe.y-112,"格擋 -"+chip,"#12a594");
+   beep(340,.08,"square",.1);
+   if(att.isPlayer&&Math.random()<.4)fightLog("🛡️ 被格擋了！換重拳破防或放技能！");
+ }else{
+   if(foe.isPlayer&&G.upgrades.armor)dmg*=.7;
+   dmg=Math.round(dmg);
+   foe.hp-=dmg;foe.vx=dir*kb;foe.hurtT=Math.max(foe.hurtT,hurt);
+   if(foe.y<GROUND-4)foe.vy=Math.min(foe.vy,-160);
+   att.energy=clamp(att.energy+(ATTACKS[label]?ATTACKS[label].en:14)*(att.isPlayer?1.35:.8),0,100);
+   foe.energy=clamp(foe.energy+(foe.isPlayer?12:7),0,100);
+   spawnParticles(foe.x,foe.y-70,crit?["💥","⭐","🌟"]:["💥","⭐"],crit?7:4);
+   dmgNum(foe.x,foe.y-116,(crit?"暴擊 ":"")+"-"+dmg,att.isPlayer?"#d92b20":"#7a1020");
+   sfx(crit?"crit":"hit");
+   if(!att.isPlayer&&interacted&&navigator.vibrate)navigator.vibrate(45);
+   /* 連擊 */
+   var side=att.isPlayer?"p":"e";
+   if(F.comboSide===side&&F.t<F.comboUntil)F.comboCount++;else{F.comboSide=side;F.comboCount=1}
+   F.comboUntil=F.t+1.6;
+   if(F.comboCount>=2){
+     var cd=$("comboDisp");
+     cd.textContent=F.comboCount+" HIT!";
+     cd.style.color=side==="p"?"#ffe95e":"#ff8a5c";
+     cd.className="on pop";
+   }
+   if(foe===F.enemy&&!F.enraged&&foe.hp>0&&foe.hp<foe.maxHp*.35){
+     F.enraged=true;banner("🔥 "+G.cust.name+" 爆氣了！");
+     fightLog("🔥 客人爆氣！速度和攻擊都變強了！");sfx("bad");
+   }
+ }
+ updateFightHud();
+ if(foe.hp<=0){foe.hp=0;handleDown(att,foe);}
+}
+function handleDown(att,foe){
+ if(foe.dead)return;
+ foe.dead=true;
+ spawnParticles(foe.x,foe.y-80,["⭐","💫","💥"],10);
+ if(foe.isPlayer){koFinish(false);return;}
+ if(aliveEnemies().length===0){koFinish(true);return;}
+ banner("💥 "+foe.name+" 被打趴了！");
+ fightLog("💥 "+foe.name+" 倒下了！還剩 "+aliveEnemies().length+" 個敵人，繼續扁！");
+ sfx("crit");updateFightHud();
+}
+function doSkill(att,foe){
+ if(!F||F.over||att.dead||att.hurtT>0||att.stunT>0||att.fallT>0||att.skillCd>0)return;
+ var dir=foe.x>=att.x?1:-1;
+ if(att.energy>=100){ /* 大招 */
+   att.energy=0;att.skillCd=1;
+   if(att.isPlayer){
+     banner("🔥 黑手爆裂拳！");fightLog("🔥 師傅怒氣大招「黑手爆裂拳」！！範圍全打！");
+     att.vx=dir*560;att.atkAnim={type:"heavy",t:0,dur:.5};
+     for(var i=0;i<5;i++)(function(i){
+       fightLater(.14+i*.13,function(){
+         if(F.over)return;
+         var main=nearestEnemy(att);if(!main)return;
+         att.x=clamp(main.x-dir*52,34,ARENA_W-34);
+         aliveEnemies().forEach(function(en){
+           if(Math.abs(en.x-att.x)<150)
+             applyHit(att,en,(i===4?24:10)*playerDmgMul()*(en===main?1:.6),i===4?520:90,.3,i===4,"heavy");
+         });
+       });
+     })(i);
+   }else{
+     banner("💢 "+att.name+" 的怒氣大招！");
+     fightLog("💢 "+att.name+" 放大招了！快格擋或跳開！");
+     att.vx=dir*520;att.atkAnim={type:"heavy",t:0,dur:.5};
+     for(var j=0;j<4;j++)(function(j){
+       fightLater(.16+j*.15,function(){
+         if(F.over||foe.dead)return;
+         if(Math.abs(foe.x-att.x)>110)return;
+         applyHit(att,foe,(j===3?16:7)*att.pw.atk,j===3?460:80,.3,j===3,"heavy");
+       });
+     })(j);
+   }
+   sfx("crit");updateFightHud();return;
+ }
+ if(att.energy<50){
+   if(att.isPlayer)fightLog("⚡ 能量還不夠（"+Math.floor(att.energy)+"/50），多打幾拳集氣！");
+   return;
+ }
+ att.energy-=50;att.skillCd=.8;att.atkAnim={type:"heavy",t:0,dur:.35};
+ if(att.isPlayer){
+   var extras=F.fighters.filter(function(f){return !f.isPlayer&&f!==F.enemy});
+ var eh=$("extraHud");
+ if(extras.length){
+   eh.className="on";
+   var ehHTML=extras.map(function(f){
+     return '<div class="extraFighter'+(f.dead?" dead":"")+'">'+f.faceEmoji+" "+f.name+(f.dead?" 💀":"")+
+       '<div class="hpOuter"><div class="hpInner" style="width:'+clamp(f.hp/f.maxHp*100,0,100)+'%"></div></div></div>';
+   }).join("");
+   if(eh._html!==ehHTML){eh._html=ehHTML;eh.innerHTML=ehHTML;}
+ }else{eh.className="";eh.innerHTML="";eh._html="";}
+ var sk=PLAYER_SKILLS[F.skillIdx%PLAYER_SKILLS.length];F.skillIdx++;
+   banner(sk.i+" "+sk.n+"！");sfx("crit");
+   if(sk.id==="wrench"){
+     F.projectiles.push({x:att.x+dir*30,y:att.y-72,vx:dir*430,owner:"p",att:att,type:"wrench",emoji:"🛠️",dmg:17*playerDmgMul(),kb:240,r:20,spin:0});
+   }else if(sk.id==="oil"){
+     F.projectiles.push({x:att.x+dir*30,y:att.y-66,vx:dir*360,vy:-120,owner:"p",att:att,type:"oil",emoji:"🧴",dmg:8*playerDmgMul(),kb:60,r:18,spin:0});
+     fightLog("🧴 機油噴射！踩到會滑倒！");
+   }else{
+     F.projectiles.push({x:att.x+dir*36,y:GROUND-26,vx:dir*330,owner:"p",att:att,type:"tire",emoji:"🛞",dmg:21*playerDmgMul(),kb:460,r:27,spin:0});
+     fightLog("🛞 輪胎滾滾衝撞！跳起來才躲得掉！");
+   }
+ }else{
+   var emo=att.name==="家豪"?"📦":att.name==="老闆娘"?"🍳":pick(["⛑️","🧋","🍱","👟"]);
+   banner(emo+" "+att.name+" 丟東西了！");sfx("crit");
+   F.projectiles.push({x:att.x+dir*30,y:att.y-74,vx:dir*390,owner:"e",att:att,type:"throw",emoji:emo,dmg:12*att.pw.atk,kb:230,r:20,spin:0});
+ }
+ updateFightHud();
+}
+function tryJump(f){
+ if(!F||F.over||f.dead||f.y<GROUND-1||f.hurtT>0||f.stunT>0||f.fallT>0)return;
+ f.vy=-540;sfx("hit");
+}
+
+/* ----- 客人 AI（混戰：主要打師傅，有時跟其他客人互打） ----- */
+function aiThink(e,dt){
+ e.nextThink-=dt;
+ if(e.nextThink>0)return;
+ e.nextThink=e.pw.think*rnd(.85,1.3)*((e===F.enemy&&F.enraged)?.8:1);
+ if(e.dead||e.hurtT>0||e.stunT>0||e.fallT>0)return;
+ /* 選目標：多半打師傅，混戰時有機會打別的客人 */
+ var others=F.fighters.filter(function(f){return f!==e&&!f.dead&&!f.isPlayer});
+ if(others.length&&Math.random()<.32)e.target=pick(others);
+ else e.target=F.player;
+ var p=e.target;
+ if(!p||p.dead){e.aiMove=0;return;}
+ var dist=Math.abs(p.x-e.x),dir=p.x>=e.x?1:-1;
+ e.aiBlockT=0;e.aiCrouchT=0;
+ /* 躲投射物 */
+ var danger=F.projectiles.some(function(pr){return pr.att!==e&&Math.abs(pr.x-e.x)<105&&((pr.vx>0)===(e.x>pr.x))});
+ if(danger&&Math.random()<.26+e.pw.aggro*.3){
+   if(Math.random()<.55)tryJump(e);else e.aiBlockT=.55;
+   e.aiMove=0;return;
+ }
+ /* 放技能 */
+ if(e.energy>=100&&dist<210&&Math.random()<e.pw.skill+.18){doSkill(e,p);e.aiMove=0;return;}
+ if(e.energy>=50&&dist>130&&Math.random()<e.pw.skill){doSkill(e,p);e.aiMove=0;return;}
+ /* 對手出招時格擋 */
+ if(p.atkAnim&&dist<100&&Math.random()<e.pw.block){e.aiBlockT=.5;e.aiMove=0;return;}
+ if(dist>86){
+   e.aiMove=Math.random()<Math.min(.96,.84+G.custIdx*.015)?dir:-dir;
+   if(Math.random()<.05+e.pw.aggro*.06)tryJump(e);
+ }else{
+   var r=Math.random();
+   if(r<e.pw.aggro){
+     var type=dist>70?"kick":pick(["light","light","heavy","kick"]);
+     doAttack(e,p,type);
+     /* 連招：Boss/爆氣有機會追打 */
+     var followChance=e.pw.boss?.26+G.custIdx*.036:((e===F.enemy&&F.enraged)?.21:.09+G.custIdx*.008);
+     if(Math.random()<followChance)
+       fightLater(.4,function(){if(!F.over&&!p.dead&&Math.abs(p.x-e.x)<92)doAttack(e,p,pick(["light","kick"]))});
+     e.aiMove=0;
+   }else if(r<e.pw.aggro+.14){e.aiBlockT=.45;e.aiMove=0;}
+   else if(r<e.pw.aggro+.22){e.aiCrouchT=.45;e.aiMove=0;}
+   else if(r<e.pw.aggro+.32){e.aiMove=0;} /* 停頓喘口氣 */
+   else e.aiMove=-dir; /* 後退拉開 */
+ }
+}
+
+/* ----- 主迴圈 ----- */
+function fightLoop(ts){
+ if(!F)return;
+ var dt=Math.min(.033,(ts-F.lastTs)/1000||.016);
+ F.lastTs=ts;
+ updateFight(dt);
+ drawArena();
+ if(F)F.raf=requestAnimationFrame(fightLoop);
+}
+function updateFighter(f,foe,moveIntent,dt){
+ f.cd=Math.max(0,f.cd-dt);f.hurtT=Math.max(0,f.hurtT-dt);
+ f.stunT=Math.max(0,f.stunT-dt);f.fallT=Math.max(0,f.fallT-dt);
+ f.skillCd=Math.max(0,f.skillCd-dt);
+ if(f.atkAnim){f.atkAnim.t+=dt;if(f.atkAnim.t>=f.atkAnim.dur)f.atkAnim=null;}
+ var grounded=f.y>=GROUND-1;
+ var canAct=!f.dead&&f.hurtT<=0&&f.stunT<=0&&f.fallT<=0;
+ if(canAct&&grounded&&!f.atkAnim)f.face=foe.x>=f.x?1:-1;
+ f.moving=false;
+ if(canAct&&!f.blocking&&!f.crouching&&moveIntent!==0){
+   var speed=f.isPlayer?(G.upgrades.shoes?232:185):f.pw.speed*((f===F.enemy&&F.enraged)?1.15:1);
+   if(f.atkAnim&&grounded)speed*=.25;
+   f.x+=moveIntent*speed*dt;f.moving=grounded;
+   f.walkPhase+=dt*11;
+ }
+ f.x+=f.vx*dt;
+ f.vx*=grounded?.78:.94;
+ if(Math.abs(f.vx)<4)f.vx=0;
+ if(f.y<GROUND||f.vy<0){
+   f.y+=f.vy*dt;f.vy+=1450*dt;
+   if(f.y>=GROUND){f.y=GROUND;f.vy=0;spawnParticles(f.x,GROUND,["💨"],2);}
+ }
+ f.x=clamp(f.x,34,ARENA_W-34);
+ f.energy=clamp(f.energy+dt*(f.isPlayer?(G.upgrades.drink?6.5:3.6):f.pw.enRegen),0,100);
+}
+/* ----- 格鬥突發狀況 ----- */
+function fightSuddenEvent(){
+ var ev=pick(["quake","police","chicken","banana","blackout","cheer"]);
+ if(ev==="quake"){
+   banner("🚨 地震！全場搖晃！");fightLog("🚨 突然地震！所有人站不穩！");
+   F.fighters.forEach(function(f){if(!f.dead)f.vx=rnd(-260,260)});
+   sfx("bad");
+ }else if(ev==="police"){
+   banner("👮 警察巡邏！");fightLog("👮 警察經過！所有人假裝沒事，停手 1 秒……");
+   F.fighters.forEach(function(f){if(!f.dead){f.stunT=Math.max(f.stunT,1);f.aiMove=0}});
+ }else if(ev==="chicken"){
+   banner("🍗 老闆娘丟雞腿！");fightLog("🍗 老闆娘丟來雞腿，師傅補血 +18！");
+   F.player.hp=clamp(F.player.hp+18,0,F.player.maxHp);
+   spawnParticles(F.player.x,F.player.y-90,["🍗","✨"],5);sfx("ok");
+ }else if(ev==="banana"){
+   var bx=rnd(70,ARENA_W-70);
+   banner("🍌 香蕉皮！");fightLog("🍌 有人丟香蕉皮在地上，踩到會滑倒！");
+   F.hazards.push({x:bx,until:F.t+6,banana:true,except:null,team:null});
+ }else if(ev==="blackout"){
+   banner("🔦 停電！摸黑打！");fightLog("🔦 突然停電！大家摸黑亂打，能量全體 +15！");
+   F.blackoutUntil=F.t+3;
+   F.fighters.forEach(function(f){f.energy=clamp(f.energy+15,0,100)});
+ }else{
+   banner("📣 隔壁店喊加油！");fightLog("📣 隔壁店老闆喊「師傅加油！」能量 +25！");
+   F.player.energy=clamp(F.player.energy+25,0,100);sfx("ok");
+ }
+ updateFightHud();
+}
+function updateFight(dt){
+ F.t+=dt;
+ /* 事件佇列 */
+ for(var i=F.events.length-1;i>=0;i--)
+   if(F.t>=F.events[i].at){var ev=F.events.splice(i,1)[0];ev.fn();}
+ /* 粒子 */
+ F.particles=F.particles.filter(function(pt){
+   pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=420*dt;return pt.life>0;
+ });
+ if(F.over)return;
+ /* 格鬥突發狀況 */
+ if(F.t>=F.nextEventAt){F.nextEventAt=F.t+rnd(11,16);fightSuddenEvent();}
+ F.time-=dt;
+ if(F.time<=0){
+   F.time=0;updateFightHud();
+   var pf=F.player.hp/F.player.maxHp;
+   var alive=aliveEnemies();
+   var ef=alive.length?alive.reduce(function(sum,f){return sum+f.hp/f.maxHp},0)/alive.length:0;
+   banner("⏰ 時間到！");
+   koFinish(pf>=ef,true);return;
+ }
+ var p=F.player;
+ /* 玩家意圖 */
+ p.blocking=INPUT.block&&p.y>=GROUND-1&&!p.atkAnim&&p.hurtT<=0;
+ p.crouching=INPUT.crouch&&p.y>=GROUND-1&&!p.atkAnim;
+ var pMove=(INPUT.right?1:0)-(INPUT.left?1:0);
+ /* 所有 AI 意圖 */
+ F.fighters.forEach(function(f){
+   if(f.isPlayer)return;
+   aiThink(f,dt);
+   f.aiBlockT=Math.max(0,f.aiBlockT-dt);f.aiCrouchT=Math.max(0,f.aiCrouchT-dt);
+   f.blocking=f.aiBlockT>0&&f.y>=GROUND-1&&!f.atkAnim&&f.hurtT<=0;
+   f.crouching=f.aiCrouchT>0&&f.y>=GROUND-1&&!f.atkAnim;
+ });
+ updateFighter(p,nearestEnemy(p)||F.enemy,pMove,dt);
+ F.fighters.forEach(function(f){
+   if(!f.isPlayer)updateFighter(f,(f.target&&!f.target.dead)?f.target:p,f.aiMove,dt);
+ });
+ /* 身體碰撞推開（兩兩） */
+ for(var a=0;a<F.fighters.length;a++)for(var b=a+1;b<F.fighters.length;b++){
+   var fa=F.fighters[a],fb=F.fighters[b];
+   if(fa.dead||fb.dead)continue;
+   if(fa.y>=GROUND-30&&fb.y>=GROUND-30&&Math.abs(fa.x-fb.x)<44){
+     var push=(44-Math.abs(fa.x-fb.x))/2,dir=fa.x<fb.x?-1:1;
+     fa.x=clamp(fa.x+dir*push,34,ARENA_W-34);
+     fb.x=clamp(fb.x-dir*push,34,ARENA_W-34);
+   }
+ }
+ /* 投射物：打到路徑上第一個人（混戰會誤傷自己人） */
+ F.projectiles=F.projectiles.filter(function(pr){
+   pr.x+=pr.vx*dt;pr.spin+=dt*14;
+   if(pr.vy!==undefined){pr.vy+=900*dt;pr.y+=pr.vy*dt;}
+   var att=pr.att;
+   var cands=F.fighters.filter(function(f){
+     if(f===att||f.dead)return false;
+     if(att.isPlayer&&f.team!=="e")return false;
+     return Math.abs(pr.x-f.x)<pr.r+16&&pr.y>f.y-104&&pr.y<f.y+6;
+   }).sort(function(x,y){return Math.abs(pr.x-x.x)-Math.abs(pr.x-y.x)});
+   var target=cands[0];
+   if(target){
+     if(pr.type==="oil"&&!(target.blocking&&target.y>=GROUND-1)){
+       target.hp-=Math.round(pr.dmg);target.fallT=1.15;target.stunT=1.15;target.vx=(pr.vx>0?1:-1)*160;
+       spawnParticles(target.x,target.y-40,["💦","⭐","💫"],6);
+       dmgNum(target.x,target.y-116,"滑倒了！-"+Math.round(pr.dmg),"#d92b20");
+       fightLog("🤣 "+target.name+" 踩到機油滑倒了！趁現在打！");
+       att.energy=clamp(att.energy+12,0,100);sfx("crit");updateFightHud();
+       if(target.hp<=0){target.hp=0;handleDown(att,target);}
+     }else{
+       applyHit(att,target,pr.dmg,pr.kb,.3,false,"heavy");
+     }
+     return false;
+   }
+   if(pr.type==="oil"&&pr.y>=GROUND-4){
+     F.hazards.push({x:pr.x,until:F.t+4,except:att,team:att.team});
+     return false;
+   }
+   return pr.x>-40&&pr.x<ARENA_W+40;
+ });
+ /* 油漬/香蕉皮陷阱 */
+ F.hazards=F.hazards.filter(function(hz){
+   if(F.t>hz.until)return false;
+   var victim=null;
+   F.fighters.forEach(function(f){
+     if(victim||f.dead||f===hz.except)return;
+     if(hz.team==="p"&&f.team!=="e")return;
+     if(f.y>=GROUND-1&&Math.abs(f.x-hz.x)<30&&f.fallT<=0)victim=f;
+   });
+   if(victim){
+     victim.fallT=1.15;victim.stunT=1.15;victim.hp-=6;victim.vx=(victim.x<hz.x?-1:1)*140;
+     spawnParticles(victim.x,victim.y-36,["💦","💫","⭐"],6);
+     dmgNum(victim.x,victim.y-116,"滑倒！-6","#d92b20");
+     fightLog("🤣 "+victim.name+" 踩到"+(hz.banana?"香蕉皮":"油漬")+"滑倒了！");
+     sfx("crit");updateFightHud();
+     if(victim.hp<=0){victim.hp=0;handleDown(F.player,victim);}
+     return false;
+   }
+   return true;
+ });
+ if(F.comboCount>=2&&F.t>F.comboUntil){F.comboCount=0;$("comboDisp").className="";}
+ updateFightHud();
+}
+function updateFightHud(){
+ if(!F)return;
+ $("playerHpBar").style.width=clamp(F.player.hp/F.player.maxHp*100,0,100)+"%";
+ $("enemyHpBar").style.width=clamp(F.enemy.hp/F.enemy.maxHp*100,0,100)+"%";
+ var pe=$("playerEnBar"),ee=$("enemyEnBar");
+ pe.style.width=F.player.energy+"%";ee.style.width=F.enemy.energy+"%";
+ pe.className="enInner"+(F.player.energy>=100?" full":"");
+ ee.className="enInner"+(F.enemy.energy>=100?" full":"");
+ $("fightClock").textContent=Math.ceil(F.time);
+ var sk=PLAYER_SKILLS[F.skillIdx%PLAYER_SKILLS.length];
+ $("skillName").textContent=F.player.energy>=100?"黑手爆裂拳!":sk.n;
+ $("skillBtn").className="padBtn skill"+(F.player.energy>=50?" ready":"");
+}
+
+/* ----- 繪圖 ----- */
+function drawArena(){
+ var cv=$("arena"),ctx=cv.getContext("2d");
+ ctx.setTransform(2,0,0,2,0,0);
+ /* 背景：機車行 */
+ var g=ctx.createLinearGradient(0,0,0,270);
+ g.addColorStop(0,"#bfe8dd");g.addColorStop(.62,"#e8e0c8");g.addColorStop(.63,"#8f8a7d");g.addColorStop(1,"#6e6a5f");
+ ctx.fillStyle=g;ctx.fillRect(0,0,480,270);
+ ctx.fillStyle="#0b6b4f";ctx.fillRect(0,0,480,44);
+ ctx.fillStyle="#ffc400";ctx.fillRect(0,44,480,5);
+ ctx.fillStyle="#fff";ctx.font="900 24px sans-serif";ctx.textAlign="center";
+ ctx.fillText("🥊 格鬥機車行 🛵",240,31);
+ ctx.font="26px sans-serif";ctx.textAlign="left";
+ ctx.fillText("🛞🔩🧰",12,86);ctx.fillText("🧴🛢️🔧",386,86);
+ ctx.font="44px sans-serif";ctx.fillText("🛵",8,214);ctx.fillText("🛵",414,214);
+ ctx.strokeStyle="#0003";ctx.lineWidth=2;
+ for(var i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(i*60,232);ctx.lineTo(i*60-24,270);ctx.stroke();}
+ ctx.beginPath();ctx.moveTo(0,GROUND+4);ctx.lineTo(480,GROUND+4);ctx.stroke();
+ if(!F)return;
+ /* 油漬 */
+ F.hazards.forEach(function(hz){
+   ctx.fillStyle="#222c";ctx.beginPath();ctx.ellipse(hz.x,GROUND+3,34,7,0,0,7);ctx.fill();
+   ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText(hz.banana?"🍌":"🛢️",hz.x,GROUND-2);
+ });
+ F.fighters.filter(function(f){return !f.isPlayer}).forEach(function(f){drawFighter(ctx,f)});
+ drawFighter(ctx,F.player);
+ if(F.t<F.blackoutUntil){ctx.fillStyle="#000a";ctx.fillRect(0,0,480,270);
+   ctx.fillStyle="#ffe95e";ctx.font="900 22px sans-serif";ctx.textAlign="center";ctx.fillText("🔦 停電中，摸黑打！",240,120);}
+ /* 投射物 */
+ F.projectiles.forEach(function(pr){
+   ctx.save();ctx.translate(pr.x,pr.y);ctx.rotate(pr.spin*(pr.vx>0?1:-1));
+   ctx.font=(pr.r*1.7)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(pr.emoji,0,0);ctx.restore();
+ });
+ /* 粒子 */
+ F.particles.forEach(function(pt){
+   ctx.globalAlpha=clamp(pt.life*1.8,0,1);
+   ctx.font="900 "+pt.size+"px sans-serif";ctx.textAlign="center";
+   if(pt.color){ctx.fillStyle=pt.color;ctx.strokeStyle="#fff";ctx.lineWidth=3;
+     ctx.strokeText(pt.txt,pt.x,pt.y);ctx.fillText(pt.txt,pt.x,pt.y);}
+   else ctx.fillText(pt.txt,pt.x,pt.y);
+   ctx.globalAlpha=1;
+ });
+}
+function drawFighter(ctx,f){
+ /* 影子 */
+ var airH=GROUND-f.y;
+ ctx.fillStyle="#0004";ctx.beginPath();
+ ctx.ellipse(f.x,GROUND+6,30-clamp(airH*.08,0,14),6,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.face,1);
+ if(f.dead)ctx.rotate(-1.35);
+ else if(f.fallT>0)ctx.rotate(-.9*Math.min(1,f.fallT*2));
+ else if(f.hurtT>0)ctx.rotate(-.16);
+ var h=f.crouching?60:88;
+ var bob=f.moving?Math.abs(Math.sin(f.walkPhase))*3:Math.sin(F.t*4+(f.isPlayer?0:2))*1.6;
+ var hipY=-h*.46-bob,shY=-h+8-bob;
+ ctx.lineCap="round";
+ /* 腿 */
+ ctx.strokeStyle="#2b2b3d";ctx.lineWidth=10;
+ var kickExt=0;
+ if(f.atkAnim&&f.atkAnim.type==="kick")
+   kickExt=Math.sin(Math.PI*clamp(f.atkAnim.t/f.atkAnim.dur,0,1))*40;
+ var legSwing=f.moving?Math.sin(f.walkPhase)*15:9;
+ if(f.y<GROUND-2)legSwing=13;
+ ctx.beginPath();ctx.moveTo(0,hipY);
+ ctx.lineTo(-legSwing,f.crouching?-14:-4);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,hipY);
+ if(kickExt>4)ctx.lineTo(18+kickExt,hipY+16);
+ else ctx.lineTo(legSwing,f.crouching?-14:-4);
+ ctx.stroke();
+ /* 鞋 */
+ ctx.fillStyle=f.isPlayer?"#d92b20":"#222";
+ ctx.beginPath();ctx.ellipse(-legSwing+4,-3,9,5,0,0,7);ctx.fill();
+ if(kickExt<=4){ctx.beginPath();ctx.ellipse(legSwing+4,-3,9,5,0,0,7);ctx.fill();}
+ /* 身體 */
+ ctx.fillStyle=f.hurtT>0&&Math.floor(F.t*22)%2?"#fff":f.color;
+ ctx.strokeStyle="#111";ctx.lineWidth=3;
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(-17,shY,34,h*.56,10);else ctx.rect(-17,shY,34,h*.56);
+ ctx.fill();ctx.stroke();
+ ctx.fillStyle="#ffc400";ctx.fillRect(-17,hipY-7,34,7); /* 腰帶 */
+ if(f.isPlayer){ctx.font="17px sans-serif";ctx.textAlign="center";ctx.fillText("🔧",0,shY+24);}
+ /* 後手 */
+ ctx.strokeStyle="#f2c29b";ctx.lineWidth=9;
+ ctx.beginPath();ctx.moveTo(-8,shY+10);ctx.lineTo(-19,shY+30);ctx.stroke();
+ /* 頭 */
+ var headY=shY-15;
+ ctx.fillStyle="#f7cf9f";ctx.strokeStyle="#111";ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(2,headY,17,0,7);ctx.fill();ctx.stroke();
+ ctx.font="25px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(f.dead?"😵":f.faceEmoji,3,headY+1);
+ if(f.isPlayer){ctx.fillStyle="#d92b20";ctx.beginPath();ctx.arc(2,headY-6,17,Math.PI,0);ctx.fill();
+   ctx.fillRect(8,headY-9,17,5);}
+ /* 前手/出拳 */
+ var punch=0,fistR=8;
+ if(f.atkAnim&&(f.atkAnim.type==="light"||f.atkAnim.type==="heavy")){
+   var pr=Math.sin(Math.PI*clamp(f.atkAnim.t/f.atkAnim.dur,0,1));
+   punch=pr*(f.atkAnim.type==="heavy"?40:32);
+   fistR=f.atkAnim.type==="heavy"?12:9;
+ }
+ ctx.strokeStyle="#f2c29b";ctx.lineWidth=10;
+ ctx.beginPath();ctx.moveTo(9,shY+11);ctx.lineTo(19+punch,shY+15-(punch?2:9));ctx.stroke();
+ ctx.fillStyle=f.isPlayer&&G.upgrades.glove?"#d92b20":"#f2c29b";
+ ctx.strokeStyle="#111";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(23+punch,shY+14-(punch?2:9),fistR,0,7);ctx.fill();ctx.stroke();
+ /* 格擋盾 */
+ if(f.blocking){
+   ctx.strokeStyle="#12a594";ctx.lineWidth=5;
+   ctx.beginPath();ctx.arc(16,shY+22,32,-1.15,1.15);ctx.stroke();
+   ctx.font="21px sans-serif";ctx.fillText("🛡️",34,shY+24);
+ }
+ /* 暈眩星星 */
+ if(f.stunT>0&&!f.dead){
+   ctx.font="16px sans-serif";
+   for(var i=0;i<3;i++){
+     var ang=F.t*6+i*2.1;
+     ctx.fillText("⭐",Math.cos(ang)*19,headY-25+Math.sin(ang)*5);
+   }
+ }
+ ctx.restore();
+}
+
+/* ----- 結束與結算 ----- */
+function koFinish(playerWon,timeout){
+ if(!F||F.over)return;F.over=true;
+ if(playerWon)F.fighters.forEach(function(f){if(f.team==="e"){f.dead=true;f.hp=0}});
+ else{F.player.dead=true;F.player.hp=Math.max(0,F.player.hp);}
+ INPUT={left:false,right:false,crouch:false,block:false};
+ $("koDisp").textContent=timeout?(playerWon?"判定勝!":"判定負"):"K.O.!";
+ $("koDisp").className="on";
+ fightLog(playerWon?(F.mode==="rage"?"🏆 "+G.cust.name+" 被打到冷靜了，乖乖回來等修車付錢！":(F.enemyCount>1?"🏆 混戰全勝！"+F.enemyCount+" 個人全被扁飛，乖乖付錢！":"🏆 "+G.cust.name+" 被扁飛了！乖乖付錢！")):"😵 師傅被打趴了……");
+ if(playerWon){sfx("coin");spawnParticles(F.enemy.x,F.enemy.y-80,["⭐","💰","✨"],14);}
+ else sfx("bad");
+ updateFightHud();
+ setTimeout(function(){endFight(playerWon)},1750);
+}
+function endFight(win){
+ if(!F)return;
+ cancelAnimationFrame(F.raf);
+ var mode=F.mode,pw=F.pw,meleeN=F.enemyCount;
+ if(win){
+   G.fightWins++;ach("fight1","師傅防衛戰勝利");
+   if(G.fightWins>=3)ach("fight3","三戰三勝，黑手拳王");
+   if(pw.boss)ach("bossWin","擊敗 Boss 級客人："+G.cust.name);
+   if(meleeN>1)ach("meleeWin","多方混戰獲勝，師傅 vs "+meleeN+" 人");
+   if(F.comboCount>=6&&F.comboSide==="p")ach("comboHit","格鬥打出 6 HIT 連擊");
+ }
+ $("fightOv").classList.remove("on");
+ var bonus=Math.round(((pw.boss?1050:420)+pw.lv*85)*(1+.8*(meleeN-1)));
+ var medical=Math.round(((pw.boss?900:550)+pw.lv*50)*(1+.3*(meleeN-1)));
+ if(mode==="rage"){
+   if(win){
+     G.rageCalmed=true;G.nearRage=false;G.lowWarned=false;G.nagged=false;
+     G.sat=clamp(Math.max(G.sat,35),0,60);G.mood=48;
+     G.patience=Math.max(G.patience,G.patienceMax*.45);
+     G.nextDemandIn=Math.max(G.nextDemandIn,10);
+     G.phase="repair";
+     $("face").classList.remove("angry");
+     say("……好啦，我冷靜了。師傅你好好修，修好我付錢，小費就看你表現了");
+     floatTxt("😮‍💨 客人冷靜了，繼續修車！",20,6,"#0b6b4f");
+     ach("rageWin","打贏爆氣客人，讓他冷靜下來繼續修");
+     renderAll();startTimer();
+   }else{
+     G.lost++;G.cleanStreak=0;G.rep=clamp(G.rep-1,0,5);
+     showResult({price:0,tip:-medical,grade:"C",rageLost:true},"😵 被爆氣客人打趴，賠醫藥費 $"+medical.toLocaleString());
+   }
+ }else if(mode==="aoke"){
+   var pay=G.pendingPay||{price:0,tip:0,grade:"B"};
+   if(win){pay.tip+=bonus;G.rep=clamp(G.rep+(pw.boss?1:.5),0,5);
+     showResult(pay,"🥊 扁贏"+(meleeN>1?"混戰 "+meleeN+" 人":(pw.boss?" Boss ":"")+"奧客")+"！賠償金 +$"+bonus.toLocaleString());}
+   else{pay.price=0;pay.tip=-medical;G.rep=clamp(G.rep-1,0,5);
+     showResult(pay,"😵 打輸了，賠醫藥費 $"+medical.toLocaleString());}
+ }else{
+   G.rep=clamp(G.rep-1,0,5);
+   if(win){
+     var scared=Math.round(totalPrice()*.6/10)*10+(pw.boss?bonus:Math.round(bonus/2));
+     var fine=Math.random()<.25?500:0;
+     if(fine)ach("police","被警察開罰單，扁人有代價");
+     showResult({price:scared,tip:-fine,grade:"B"},
+       fine?"🚓 客人嚇到付錢跑了，但警察來開罰單 $500":"😱 客人嚇到付錢跑掉，名聲下降");
+   }else{
+     showResult({price:0,tip:-medical,grade:"C"},"😵 扁人不成反被扁，賠醫藥費 $"+medical.toLocaleString());
+   }
+   G.served++;
+ }
+ G.pendingPay=null;F=null;
+}
+
+/* ----- 操作：觸控 + 鍵盤 ----- */
+function playerAction(act){
+ if(!F||F.over)return;
+ if(act==="jump")tryJump(F.player);
+ else{
+   var target=nearestEnemy(F.player);
+   if(!target)return;
+   if(act==="skill")doSkill(F.player,target);
+   else doAttack(F.player,target,act);
+ }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".padBtn"),function(btn){
+ var hold=btn.getAttribute("data-hold"),tap=btn.getAttribute("data-tap");
+ btn.addEventListener("pointerdown",function(ev){
+   ev.preventDefault();btn.classList.add("held");
+   if(hold)INPUT[hold]=true;
+   if(tap)playerAction(tap);
+ });
+ function release(){btn.classList.remove("held");if(hold)INPUT[hold]=false;}
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointerleave",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+});
+document.addEventListener("keydown",function(ev){
+ if(!F||!$("fightOv").classList.contains("on"))return;
+ var k=ev.key.toLowerCase();
+ var map={a:"left",arrowleft:"left",d:"right",arrowright:"right",s:"crouch",arrowdown:"crouch",u:"block",shift:"block"};
+ if(map[k]){INPUT[map[k]]=true;ev.preventDefault();return;}
+ if(ev.repeat)return;
+ if(k==="w"||k==="arrowup"){playerAction("jump");ev.preventDefault();}
+ else if(k==="j")playerAction("light");
+ else if(k==="k")playerAction("heavy");
+ else if(k==="l")playerAction("kick");
+ else if(k==="i"||k===" "){playerAction("skill");ev.preventDefault();}
+});
+document.addEventListener("keyup",function(ev){
+ var k=ev.key.toLowerCase();
+ var map={a:"left",arrowleft:"left",d:"right",arrowright:"right",s:"crouch",arrowdown:"crouch",u:"block",shift:"block"};
+ if(map[k])INPUT[map[k]]=false;
+});
+$("fightBtn").onclick=function(){
+ if(G.phase!=="repair"||G.demand)return;
+ startFight("voluntary");
+};
+$("aokeFightBtn").onclick=function(){startFight("aoke")};
+$("talkBtn").onclick=function(){
+ $("aokeOv").classList.remove("on");
+ var pay=G.pendingPay||{price:0,tip:0,grade:"B"};
+ if(Math.random()<.7){
+   pay.tip+=100;G.rep=clamp(G.rep+.5,0,5);
+   ach("peace","以德服人，講道理解決奧客");
+   showResult(pay,"🕊️ 講道理成功！客人乖乖付錢");
+ }else{
+   pay.price=Math.round(pay.price*.7/10)*10;
+   showResult(pay,"🕊️ 講半天，只好打七折送客");
+ }
+ G.pendingPay=null;
+};
+
+/* ---------- 一日結算 ---------- */
+function dayTitle(){
+ if(G.fights>=3&&G.fightWins>=2)return"🥊 黑手拳王";
+ if(G.fights===0&&G.served>=8)return"🕊️ 以德服人";
+ if(G.dayIncome>=9000&&G.sCount>=3)return"👑 金牌師傅";
+ if(G.lost>=5)return"💀 客人殺手";
+ if(G.dayIncome>=6500)return"🔧 王牌黑手";
+ if(G.served>=8)return"⭐ 街坊好師傅";
+ if(G.dayIncome>=3500)return"🛵 熟練技師";
+ return"🌱 黑手學徒";
+}
+function dayEnd(){
+ G.phase="end";stopTimer();
+ $("stage").classList.remove("quake");$("rain").classList.remove("on");$("blackout").classList.remove("on");
+ var title=dayTitle();
+ $("titleBig").textContent=title;
+ var achList=Object.keys(G.ach).map(function(k){return G.ach[k]});
+ $("dayStats").innerHTML=
+   "💰 今日收入：<b>$"+G.dayIncome.toLocaleString()+"</b><br>"+
+   "🔧 修好客人："+G.served+" 位（S 評級 "+G.sCount+" 次）<br>"+
+   "😍 心情超好離開："+G.happyCount+" 位<br>"+
+   "💨 氣走客人："+G.lost+" 位<br>"+
+   "🔥 最高連擊："+G.maxCombo+" 連擊<br>"+
+   "🥊 打架："+G.fights+" 次（贏 "+G.fightWins+" 次）<br>"+
+   "🎯 每日挑戰："+(G.challengeDone?"✅ 完成":"❌ 未完成")+"（"+G.challenge.n+"）<br>"+
+   "🏆 成就（"+achList.length+"）："+(achList.length?achList.join("、"):"還沒有，明天再拚");
+ var card=shopCardHTML();var a=$("shopCard2");a.href=card.href;a.innerHTML=card.html;
+ $("copyOk").textContent="";
+ $("dayOv").classList.add("on");
+ sfx("coin");coinBurst();
+}
+$("copyBtn").onclick=function(){
+ var txt="🥊 格鬥機車行\n今日稱號："+dayTitle()+"\n💰 收入 $"+G.dayIncome.toLocaleString()
+   +"｜修好 "+G.served+" 位客人｜S 評級 "+G.sCount+" 次\n🔥 最高 "+G.maxCombo+" 連擊｜🥊 打架贏 "+G.fightWins+" 次"
+   +"\n你來格鬥機車行當師傅，修車兼格鬥，能賺比我多嗎？不爽直接開扁！";
+ copyText(txt,
+   function(){$("copyOk").textContent="✅ 已複製，貼出去跟朋友比！"},
+   function(){$("copyOk").textContent="複製失敗，再按一次試試"});
+};
+$("againBtn").onclick=function(){
+ var keep={wallet:G.wallet,upgrades:G.upgrades,ach:G.ach,rep:G.rep,shopIdx:G.shopIdx};
+ G=freshState();
+ G.wallet=keep.wallet;G.upgrades=keep.upgrades;G.ach=keep.ach;G.rep=keep.rep;G.shopIdx=keep.shopIdx;
+ $("dayOv").classList.remove("on");
+ nextCustomer();
+};
+
+/* ---------- 開場：直接進戲 ---------- */
+G=freshState();
+buildHotspots();
+nextCustomer();
+</script>
+</body>
+</html>
